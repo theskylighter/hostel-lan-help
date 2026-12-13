@@ -1,0 +1,1405 @@
+<!DOCTYPE html>
+<html lang="en" data-os="win">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hostel LAN connected, no internet? Fix with a static IP</title>
+<meta name="description" content="Hostel Ethernet connected but no internet, and your IP starts with 192.168? A rogue router is handing out bad settings. Set a static IP in 10 minutes.">
+<link rel="canonical" href="https://theskylighter.github.io/hostel-lan-help/static-ip/">
+<meta name="theme-color" content="#06222e">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Hostel LAN Help">
+<meta property="og:title" content="Hostel LAN connected, no internet? Fix with a static IP">
+<meta property="og:description" content="Hostel Ethernet connected but no internet, and your IP starts with 192.168? A rogue router is handing out bad settings. Set a static IP in 10 minutes.">
+<meta property="og:url" content="https://theskylighter.github.io/hostel-lan-help/static-ip/">
+<meta property="og:image" content="https://theskylighter.github.io/hostel-lan-help/assets/og-static-ip.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Hostel LAN connected but no internet? Fix it with a static IP. A network diagram shows a rogue router answering a laptop.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Hostel LAN connected, no internet? Fix with a static IP">
+<meta name="twitter:description" content="Hostel Ethernet connected but no internet, and your IP starts with 192.168? A rogue router is handing out bad settings. Set a static IP in 10 minutes.">
+<meta name="twitter:image" content="https://theskylighter.github.io/hostel-lan-help/assets/og-static-ip.png">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "HowTo",
+   "name": "Hostel LAN connected, no internet? Fix with a static IP",
+   "description": "Hostel Ethernet connected but no internet, and your IP starts with 192.168? A rogue router is handing out bad settings. Set a static IP in 10 minutes.",
+   "url": "https://theskylighter.github.io/hostel-lan-help/static-ip/",
+   "inLanguage": "en",
+   "totalTime": "PT10M",
+   "image": "https://theskylighter.github.io/hostel-lan-help/assets/og-static-ip.png",
+   "tool": [
+    {
+     "@type": "HowToTool",
+     "name": "A laptop with admin rights"
+    },
+    {
+     "@type": "HowToTool",
+     "name": "Your hostel's gateway, subnet mask and DNS server"
+    }
+   ],
+   "step": [
+    {
+     "@type": "HowToStep",
+     "position": 1,
+     "name": "Check that this is your problem",
+     "text": "Look at your IP address, gateway and DHCP server. If they are 192.168.0.x or 192.168.1.x on a hostel network that uses a different range, a rogue router gave them to you. Note its address and MAC address.",
+     "url": "https://theskylighter.github.io/hostel-lan-help/static-ip/#s1"
+    },
+    {
+     "@type": "HowToStep",
+     "position": 2,
+     "name": "Get your hostel's correct settings",
+     "text": "Get the gateway, subnet mask and DNS server from hostel IT or from a friend's working laptop. Do not copy the settings your laptop has now.",
+     "url": "https://theskylighter.github.io/hostel-lan-help/static-ip/#s2"
+    },
+    {
+     "@type": "HowToStep",
+     "position": 3,
+     "name": "Make sure nobody else is using your address",
+     "text": "Pick an address near the top of the range. Windows and macOS warn about a conflict when you save it; on Linux check first with arping -D.",
+     "url": "https://theskylighter.github.io/hostel-lan-help/static-ip/#s3"
+    },
+    {
+     "@type": "HowToStep",
+     "position": 4,
+     "name": "Set the static IP",
+     "text": "Enter the IP address, subnet mask, gateway and DNS in your network settings for the Ethernet connection, or use netsh, networksetup or nmcli.",
+     "url": "https://theskylighter.github.io/hostel-lan-help/static-ip/#s4"
+    },
+    {
+     "@type": "HowToStep",
+     "position": 5,
+     "name": "Check that it works",
+     "text": "Ping the gateway, then 1.1.1.1, then look up a website name.",
+     "url": "https://theskylighter.github.io/hostel-lan-help/static-ip/#s5"
+    },
+    {
+     "@type": "HowToStep",
+     "position": 6,
+     "name": "Switch back to automatic later",
+     "text": "Set the connection back to DHCP once the rogue router is removed or when you use another network.",
+     "url": "https://theskylighter.github.io/hostel-lan-help/static-ip/#s6"
+    },
+    {
+     "@type": "HowToStep",
+     "position": 7,
+     "name": "Get it fixed for everyone",
+     "text": "Send hostel IT the rogue DHCP server address, its MAC address, your room and the time so they can remove it and turn on DHCP snooping.",
+     "url": "https://theskylighter.github.io/hostel-lan-help/static-ip/#s7"
+    }
+   ]
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "Hostel LAN Help",
+     "item": "https://theskylighter.github.io/hostel-lan-help/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "Static IP fix",
+     "item": "https://theskylighter.github.io/hostel-lan-help/static-ip/"
+    }
+   ]
+  }
+ ]
+}
+</script>
+<script src="netcalc.js" defer></script>
+<script src="guide.js" defer></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#dff1f7,#06222e);--paper:light-dark(#fff,#0b3040);--rack:light-dark(#eef7fa,#08293a);--tint:light-dark(#eaf5f9,#123b4d);
+--ink:light-dark(#06222e,#e3f2f7);--ink2:light-dark(#4f707c,#8fb2bf);--muted:light-dark(#3f5c68,#a6c3cd);
+--line:light-dark(#bcd6df,#225062);--wire:light-dark(#a9c3cc,#36606f);
+--you:light-dark(#06222e,#e3f2f7);--college:light-dark(#0a6fb0,#3fa9ec);--college-ink:light-dark(#075a8f,#86cdf6);--good-soft:light-dark(#e6f2fb,#0e3854);
+--rogue:light-dark(#ff2e7e,#ff4f93);--rogue-ink:light-dark(#c4105a,#ff8ab6);--rogue-soft:light-dark(#ffe8f0,#3a1529);
+--display:"Space Grotesk",ui-sans-serif,system-ui,sans-serif;--body:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--body);overflow-x:clip;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--college);outline-offset:2px;border-radius:6px}
+[hidden]{display:none!important}
+
+/* One screen: header row, then diagram + step panel filling the rest */
+.app{height:100%;display:flex;flex-direction:column}
+.top{flex:none;display:flex;align-items:flex-end;gap:12px 32px;padding:12px max(16px,1.6vw) 12px;flex-wrap:wrap}
+.steps{flex:1;display:flex;gap:10px;justify-content:flex-end}
+.chap{display:flex;flex-direction:column;gap:3px}
+.chap-name{font-size:13px;color:var(--muted);white-space:nowrap}
+.chap-row{display:flex;gap:4px}
+.steps button{width:38px;height:36px;border-radius:8px;border:1.5px solid var(--line);background:var(--paper);font-size:14px;font-weight:600;color:var(--muted);padding:0}
+.steps button:hover{border-color:var(--ink2)}
+.steps button.past{background:var(--tint);border-color:var(--ink2);color:var(--ink)}
+.steps button.now{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.steps button.recap{width:auto;padding:0 12px}
+.main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) clamp(340px,28vw,420px);gap:14px;padding:0 max(16px,1.6vw) 14px}
+.fig{min-height:0;display:flex;flex-direction:column;background:var(--paper);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.canvas{flex:1;min-height:0;overflow:auto;background:radial-gradient(color-mix(in srgb,var(--line) 70%,transparent) 1px,transparent 1.2px) 0 0/22px 22px}
+.canvas svg{display:block;width:100%;height:100%}
+.key{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;padding:9px 16px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+.key b{font-weight:600;color:var(--ink)}
+.key .sep{flex:1}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.dot.you{background:var(--you)}.dot.college{background:var(--college)}.dot.rogue{background:var(--rogue)}
+
+/* Step panel */
+.panel{position:relative;min-height:0;display:flex;flex-direction:column;background:var(--paper);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.pbody{flex:1;min-height:0;overflow:auto;padding:20px 22px 16px}
+.meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;font-size:14px;color:var(--muted);margin:0 0 6px}
+.pill{white-space:nowrap;font-size:13px;font-weight:600;padding:1px 9px;border-radius:999px;background:var(--tint);color:var(--ink)}
+.panel h2{font:600 clamp(22px,1.8vw,27px)/1.15 var(--display);letter-spacing:-.01em;margin:0 0 8px}
+.lead{margin:0 0 16px;color:var(--muted)}
+.beats{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.beats li{display:flex;gap:12px;align-items:flex-start;padding:9px 10px;border-radius:10px;color:var(--muted);transition:background .25s,color .25s}
+.bn{flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;border:1.5px solid var(--line);font-size:13px;font-weight:700;background:var(--paper)}
+.beats li.done{color:var(--ink)}
+.beats li.done .bn{border-color:var(--ink2);background:var(--tint)}
+.beats li.now{background:var(--tint);color:var(--ink);font-weight:600}
+.beats li.now .bn{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.beats li.now.bad .bn{background:var(--rogue);border-color:var(--rogue);color:#fff}
+.beats li.now.good .bn{background:var(--college);border-color:var(--college);color:#fff}
+.beats li span:last-child{padding-top:2px}
+.check{margin:16px 0 0;padding:14px;border-radius:12px;border:1.5px solid var(--ink)}
+.check h3{font-size:14px;font-weight:600;color:var(--muted);margin:0 0 2px}
+.check p.q{font-weight:600;margin:0 0 10px}
+.opts{display:grid;gap:6px}
+.opts button{min-height:44px;text-align:left;padding:8px 13px;border-radius:10px;border:1.5px solid var(--line);background:var(--paper);font-size:15px}
+.opts button:hover{border-color:var(--ink2)}
+.opts button.right{border-color:var(--college);background:var(--good-soft)}
+.opts button.wrong{border-color:var(--rogue);background:var(--rogue-soft)}
+.fb{margin:10px 0 0;font-size:15px}.fb:empty{display:none}.fb.right{color:var(--college-ink)}.fb.wrong{color:var(--rogue-ink)}
+.more{margin-top:14px;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 2px;border:0;background:none;font-weight:600;color:var(--college-ink);text-decoration:underline;text-underline-offset:3px}
+.ctrl{flex:none;display:grid;grid-template-columns:auto minmax(0,1fr) repeat(3,44px);gap:6px;padding:12px 14px;border-top:1px solid var(--line);background:var(--paper)}
+.btn.icon{padding:0;font-size:14px}
+.again{display:flex;align-items:center;gap:8px;min-height:40px;padding:0 10px;border:1.5px solid var(--line);border-radius:10px;background:var(--paper);font-size:15px;color:var(--muted);width:100%}
+.again:hover{border-color:var(--ink2)}
+.btn{white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border-radius:10px;border:1.5px solid var(--line);background:var(--paper);font-weight:600;font-size:15px}
+.btn:hover:not(:disabled){border-color:var(--ink2)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.primary{background:var(--ink);border-color:var(--ink);color:var(--paper);font-size:16px}
+.btn svg{width:15px;height:15px;fill:currentColor}
+.sub{grid-column:1/-1;display:flex;align-items:center;gap:8px}
+.sub .grow{flex:1;font-size:13px;color:var(--muted);text-align:right}
+kbd{font:600 12px var(--mono);border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:0 5px}
+
+/* Detail sheet, over the panel */
+.sheet{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;background:var(--paper)}
+.sheet-head{flex:none;display:flex;align-items:center;justify-content:space-between;padding:10px 12px 0 22px}
+.sheet-head h3{font:600 18px var(--display);margin:0}
+.x{width:44px;height:44px;border:0;background:none;border-radius:10px;font-size:24px;line-height:1}
+.x:hover{background:var(--tint)}
+.tabs{flex:none;display:flex;gap:2px;padding:0 16px;border-bottom:1px solid var(--line);overflow-x:auto}
+.tabs button{flex:none;min-height:44px;padding:0 10px;border:0;border-bottom:3px solid transparent;background:none;font-weight:600;font-size:15px;color:var(--muted);margin-bottom:-1px}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--ink)}
+.det{flex:1;min-height:0;overflow:auto;padding:16px 22px 22px}
+.det h4{font-size:16px;margin:0 0 8px}
+.det p{margin:0 0 10px;color:var(--muted)}
+.kv{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr);gap:7px 14px;margin:0;font-size:15px}
+.kv dt{color:var(--muted)}.kv dd{margin:0;font-family:var(--mono);font-size:14px;overflow-wrap:anywhere}
+pre{overflow-x:auto;background:var(--tint);border-radius:10px;padding:12px;margin:8px 0 0;font:13px/1.6 var(--mono)}
+.copy{min-height:36px;padding:0 12px;font-size:14px}
+
+/* SVG */
+.rack{fill:var(--rack);stroke:var(--line);stroke-width:1.5}
+.card{fill:var(--paper);stroke:var(--line);stroke-width:1.5;transition:stroke .2s,fill .2s}
+.node,.wire,.lead,.upstream,.rackg{transition:opacity .35s}
+.dim{opacity:.28}
+.node.on .card{stroke:var(--ink2);stroke-width:2}
+.node.good .card{stroke:var(--college);stroke-width:3}
+.node.bad .card{stroke:var(--rogue);stroke-width:3;fill:var(--rogue-soft)}
+.wire,.lead{fill:none;stroke:var(--wire);stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
+.lead{stroke-width:4}
+.wire.on,.lead.on{stroke:var(--ink2);stroke-width:6}
+.wire.good,.lead.good{stroke:var(--college);stroke-width:7}
+.wire.bad,.lead.bad{stroke:var(--rogue);stroke-width:7}
+.upstream{fill:none;stroke:var(--college);stroke-width:5;stroke-linecap:round;stroke-dasharray:6 7;animation:flow 1.6s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-26}}
+.jack{fill:var(--tint);stroke:var(--ink2);stroke-width:1.6}
+.sport{fill:var(--tint);stroke:var(--ink2);stroke-width:1.4}
+.led{fill:var(--wire)}.led.on{fill:var(--college)}.led.bad{fill:var(--rogue)}
+.wan-ok{fill:var(--good-soft);stroke:var(--college);stroke-width:2}
+.wan-empty{fill:var(--rogue-soft);stroke:var(--rogue);stroke-width:2;stroke-dasharray:4 3}
+.glyph{color:var(--ink2)}
+.node.good .glyph{color:var(--college)}.node.bad .glyph{color:var(--rogue-ink)}
+.tt{font:600 22px var(--display);fill:var(--ink)}
+.tb{font:500 17px var(--body);fill:var(--muted)}
+.ts{font:500 16px var(--body);fill:var(--muted)}
+.tm{font:600 17px var(--mono);fill:var(--ink)}
+.tm.good,.ts.good{fill:var(--college-ink)}.tm.bad,.ts.bad{fill:var(--rogue-ink)}
+.tnum{font:700 16px var(--body);fill:var(--ink);text-anchor:middle}
+.pk{stroke:var(--paper);stroke-width:3}
+.pk-ic{fill:none;stroke:var(--paper);stroke-width:2.4;stroke-linecap:round;pointer-events:none}
+.pk-ring{fill:none;stroke-width:3;pointer-events:none;transform-box:fill-box;transform-origin:center;animation:ping 1.6s ease-out infinite}
+@keyframes ping{from{transform:scale(1);opacity:.75}to{transform:scale(2.2);opacity:0}}
+.pkg:hover .pk-ring{animation:none;opacity:0}
+.sm .tt{font-size:26px}.sm .tb{font-size:18px}.sm .ts{font-size:18px}.sm .tm{font-size:20px}
+.pk-label{font:700 18px var(--body);fill:var(--ink);stroke:var(--paper);stroke-width:5px;paint-order:stroke;stroke-linejoin:round}
+.drop-t{font:700 17px var(--body);fill:var(--rogue-ink);stroke:var(--rack);stroke-width:5px;paint-order:stroke;text-anchor:middle}
+.cap{display:flex;gap:12px;align-items:flex-start;font:600 19px/1.35 var(--body);color:var(--ink);background:var(--paper);border:2.5px solid var(--ink);border-radius:14px;padding:12px 14px;box-shadow:0 6px 18px color-mix(in srgb,var(--ink) 14%,transparent);transition:opacity .25s}
+.cap.bad{border-color:var(--rogue)}.cap.good{border-color:var(--college)}
+.cap-n{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--ink);color:var(--paper);font-size:16px;font-weight:700}
+.cap.bad .cap-n{background:var(--rogue);color:#fff}.cap.good .cap-n{background:var(--college);color:#fff}
+.cap p{margin:2px 0 0}
+.cap.fade{opacity:0}
+
+/* Clickable packets and the packet inspector */
+.pkg{cursor:pointer}.pk-hit{fill:transparent}
+.pkg:hover .pk{stroke:var(--ink);stroke-width:4}
+.cap-btn{margin-top:8px;font:600 16px var(--body);color:var(--college-ink);background:none;border:1.5px solid currentColor;border-radius:8px;padding:4px 10px;cursor:pointer}
+.cap-btn:hover{background:var(--good-soft)}
+:root{--c2:light-dark(#dcecfb,#13405f);--c3:light-dark(#fdeccc,#4d3a12);--c4:light-dark(#ebe4fb,#35295c);--c7:light-dark(#d6f1ec,#0f4641)}
+.insp{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:16px}
+.insp-back{position:absolute;inset:0;background:color-mix(in srgb,#06222e 55%,transparent)}
+.insp-box{position:relative;width:min(1180px,100%);height:min(820px,100%);display:flex;flex-direction:column;background:var(--paper);border-radius:16px;overflow:hidden;box-shadow:0 24px 60px #06222e55}
+.insp-head{flex:none;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:16px 14px 8px 22px}
+.insp-head h3{font:600 24px/1.15 var(--display);margin:0}
+.insp-head .meta{margin:0 0 4px}
+.enc{flex:none;display:flex;gap:3px;margin:4px 22px 14px}
+.enc button{min-width:0;min-height:44px;border:0;border-radius:8px;padding:4px 10px;text-align:left;font-size:13px;line-height:1.25;color:var(--ink);overflow:hidden}
+.enc button b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.enc button span{white-space:nowrap}
+.l2b{background:var(--c2)}.l3b{background:var(--c3)}.l4b{background:var(--c4)}.l7b{background:var(--c7)}.l1b{background:var(--tint)}
+.insp-body{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) auto;border-top:1px solid var(--line)}
+.tree{overflow:auto;padding:12px 18px 24px}
+.lay{border-bottom:1px solid var(--line)}
+.lay summary{display:flex;align-items:baseline;gap:10px;min-height:46px;padding:11px 4px;cursor:pointer;list-style:none}
+.lay summary::-webkit-details-marker{display:none}
+.lay summary::before{content:"";flex:none;width:12px;height:12px;border-radius:3px;align-self:center;background:var(--sw)}
+.lay summary::after{content:"+";margin-left:auto;font-weight:700;color:var(--muted)}
+.lay[open] summary::after{content:"–"}
+.lay summary b{font-weight:600;white-space:nowrap}
+.lay summary span{color:var(--muted);font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lay.l1{--sw:var(--ink2)}.lay.l2{--sw:#5a9ad8}.lay.l3{--sw:#d69a2d}.lay.l4{--sw:#8b73d6}.lay.l7{--sw:#2a9d8f}
+.rows{padding:0 0 12px 22px}
+.frow{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr);gap:2px 14px;padding:5px 8px;border-radius:7px;font-size:15px}
+.frow:hover,.frow.hl{background:var(--tint)}
+.frow .fn{color:var(--muted)}
+.frow .fv{font-family:var(--mono);font-size:14px;overflow-wrap:anywhere}
+.frow .fnote{grid-column:1/-1;font-size:14px;color:var(--college-ink);padding:2px 0 2px}
+.hexpane{overflow:auto;border-left:1px solid var(--line);padding:12px 18px 20px;background:var(--rack)}
+.hex-h{margin:0 0 8px;font-size:14px;font-weight:600}.hex-h span{font-weight:400;color:var(--muted)}
+.hex{font:13px/1.75 var(--mono);white-space:pre}
+.hex .o{color:var(--muted);margin-right:12px}.hex .a{color:var(--muted);margin-left:12px}
+.hex i{font-style:normal;border-radius:3px;padding:0 1px;cursor:default}
+.hex i.l2{background:var(--c2)}.hex i.l3{background:var(--c3)}.hex i.l4{background:var(--c4)}.hex i.l7{background:var(--c7)}
+.hex i.hl{background:var(--ink);color:var(--paper)}
+.insp-foot{flex:none;margin:0;padding:10px 22px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+.plist{display:grid;gap:6px;margin:0 0 16px}
+.plist button{min-height:44px;text-align:left;padding:8px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--paper);font-size:15px;font-weight:600}
+.plist button span{display:block;font-weight:400;font-size:14px;color:var(--muted)}
+.plist button:hover{border-color:var(--ink2)}
+@media(max-width:900px){.insp{padding:0}.insp-box{height:100%;border-radius:0}.insp-body{grid-template-columns:minmax(0,1fr);overflow:auto}.tree,.hexpane{overflow:visible}.hexpane{border-left:0;border-top:1px solid var(--line);overflow-x:auto}.enc button span{display:none}.frow{grid-template-columns:minmax(0,1fr)}}
+.qf{font-weight:600;color:var(--college-ink);text-underline-offset:3px}
+/* Laptop-height screens: tighten spacing so a step still fits without scrolling */
+@media(max-height:820px){
+ .top{padding-block:8px}
+ .pbody{padding:14px 18px 8px}
+ .meta{margin-bottom:4px}
+ .panel h2{font-size:22px;margin-bottom:6px}
+ .lead{font-size:15px;margin-bottom:10px}
+ .beats{gap:2px}.beats li{padding:6px 8px;font-size:15px}
+ .check{margin-top:10px;padding:11px 12px}.check p.q{margin-bottom:8px}
+ .opts button{min-height:40px;padding:6px 12px}
+ .more{min-height:36px;margin-top:6px}
+ .ctrl{padding:10px 12px}
+}
+/* Small or short screens: normal page scroll, controls stay reachable */
+@media(max-width:899px),(max-height:599px){
+ html,body{height:auto}.app{height:auto}
+ .top{align-items:flex-start;flex-direction:column}
+ .steps{justify-content:flex-start;overflow-x:auto;max-width:100%;padding-bottom:4px}
+ .chap{flex:none}
+ .main{grid-template-columns:minmax(0,1fr)}
+ .canvas svg{width:max(100%,820px);height:auto;max-width:none}
+ .pbody{overflow:visible}
+ .ctrl{position:sticky;bottom:0}
+ .panel{overflow:visible}
+}
+/* ===== Static IP guide (above the walkthrough) ===== */
+:root{--warn:light-dark(#7a4b00,#ffcf70);--warn-soft:light-dark(#fff4dc,#3a2a0a);--term:#06222e;--term-ink:#d4eaf2}
+.hero{padding:clamp(28px,5vw,72px) max(16px,3vw) clamp(28px,4vw,56px)}
+.hero-in{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.9fr);gap:clamp(28px,4vw,64px);align-items:center}
+.crumb{margin:0 0 14px;font-size:15px}.crumb a{color:var(--college-ink);font-weight:600;text-underline-offset:3px}
+.hero h1{font:600 clamp(32px,4.3vw,56px)/1.04 var(--display);letter-spacing:-.025em;margin:0 0 18px;max-width:19ch;text-wrap:balance}
+.lead-in{font-size:clamp(17px,1.35vw,19px);line-height:1.55;color:var(--muted);margin:0 0 24px;max-width:58ch}
+.hero-cta{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.cta{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:10px;background:var(--ink);color:var(--paper);font-weight:600;text-decoration:none;border:2px solid var(--ink)}
+.cta:hover{background:var(--college);border-color:var(--college)}
+.cta.ghost{background:transparent;color:var(--ink)}.cta.ghost:hover{background:var(--paper);color:var(--ink);border-color:var(--ink)}
+.cta.small{min-height:40px;padding:0 16px;font-size:15px}
+.need{font-size:15px;color:var(--muted);margin:0;max-width:56ch}
+.symptom{margin:0;background:var(--term);color:var(--term-ink);border-radius:16px;padding:22px 22px 18px;border:1px solid var(--line);box-shadow:0 18px 40px -24px #06222e88}
+.symptom pre{background:none;padding:0;margin:0 0 14px;font:clamp(13px,1.15vw,15px)/1.7 var(--mono);color:var(--term-ink);white-space:pre;overflow-x:auto}
+.symptom pre b{color:#ff6fa6;font-weight:700}.symptom .sx{color:#8fb2bf}
+.symptom figcaption{font-size:15px;line-height:1.5;color:#a6c3cd;border-top:1px solid #225062;padding-top:12px}
+
+.osbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:14px;padding:10px max(16px,3vw);background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-block:1px solid var(--line);overflow-x:auto}
+.osbar-l{font-size:15px;color:var(--muted);white-space:nowrap}
+.seg{display:flex;align-items:center;gap:4px;padding:4px;background:var(--paper);border:1px solid var(--line);border-radius:12px}
+.seg,.seg button{flex:none}
+.seg button{min-height:38px;padding:0 14px;border:0;border-radius:8px;background:none;font-size:15px;font-weight:600;color:var(--muted);white-space:nowrap}
+.seg button:hover{color:var(--ink);background:var(--tint)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.seg-sep{width:1px;height:22px;background:var(--line);margin:0 4px}
+html[data-os=win] .os:not([data-os~=win]),html[data-os=mac] .os:not([data-os~=mac]),html[data-os=linux] .os:not([data-os~=linux]),html[data-os=android] .os:not([data-os~=android]),html[data-os=iphone] .os:not([data-os~=iphone]){display:none}
+
+.gd{max-width:1240px;margin:0 auto;padding:clamp(28px,4vw,52px) max(16px,3vw) 24px;display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:56px;align-items:start}
+.st,#fix{scroll-margin-top:72px}
+.st{position:relative;display:grid;grid-template-columns:48px minmax(0,1fr);gap:0 20px;padding-bottom:44px}
+.st::before{content:"";position:absolute;left:22px;top:52px;bottom:6px;width:3px;border-radius:2px;background:var(--college);opacity:.3}
+.st:last-child::before{display:none}
+.num{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:var(--paper);border:2.5px solid var(--college);color:var(--college-ink);font:600 21px var(--display)}
+.st-body{max-width:70ch;font-size:17px;line-height:1.6}
+.st-body h2{font:600 clamp(24px,2.3vw,30px)/1.15 var(--display);letter-spacing:-.015em;margin:8px 0 12px}
+.st-body h3{font:600 18px/1.3 var(--display);margin:0 0 8px}
+.st-body p{margin:0 0 14px}.st-body ol,.st-body ul{margin:0 0 14px;padding-left:22px}.st-body li{margin:0 0 6px}
+.st-body code{font:.9em var(--mono);background:var(--tint);border-radius:5px;padding:1px 5px;overflow-wrap:anywhere}
+.st-body a{color:var(--college-ink);text-underline-offset:3px}
+pre.cmd{position:relative;background:var(--term);color:var(--term-ink);border-radius:12px;padding:14px 84px 14px 16px;margin:4px 0 16px;font:14px/1.7 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
+pre.cmd code{background:none;padding:0;font:inherit;color:inherit}
+[data-f]{font-weight:700}
+pre.cmd [data-f]{color:#7fd0ff}
+.no-settings [data-f]:not([data-f=rogue]){color:var(--warn);font-style:italic}
+.no-settings pre.cmd [data-f]:not([data-f=rogue]){color:#ffcf70}
+.copy{position:absolute;top:8px;right:8px;min-height:34px;padding:0 12px;border-radius:8px;border:1px solid #36606f;background:#0b3040;color:var(--term-ink);font-size:13px;font-weight:600}
+.copy:hover{background:#123b4d}
+.or{font-size:15px;color:var(--muted)}
+.verdict{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:8px 0 18px}
+.verdict>div{border-radius:12px;padding:16px 18px 4px;font-size:16px}
+.verdict .yes{background:var(--rogue-soft);border:1.5px solid var(--rogue)}.verdict .yes h3{color:var(--rogue-ink)}
+.verdict .no{background:var(--paper);border:1.5px solid var(--line)}
+.note-box{background:var(--paper);border:1.5px solid var(--line);border-left:5px solid var(--rogue);border-radius:12px;padding:16px 18px 6px;margin:0 0 16px}
+.note-box p{font-size:16px}
+.warn-line{background:var(--warn-soft);color:var(--warn);border-radius:10px;padding:10px 14px}
+.warn-line b{color:inherit}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:14px 16px;margin:0 0 14px}
+.fields label{display:flex;flex-direction:column;gap:6px;font-size:15px;font-weight:600}
+.fields .opt{font-weight:400;color:var(--muted);font-size:14px}
+.fields input{width:100%;min-height:46px;padding:0 12px;border:1.5px solid var(--line);border-radius:9px;background:var(--paper);color:var(--ink);font:16px var(--mono)}
+.fields input:focus-visible{outline:3px solid var(--college);outline-offset:1px;border-color:var(--college)}
+.fields input[aria-invalid=true]{border-color:var(--rogue)}
+.ip-row{display:flex;gap:8px}.ip-row input{flex:1}
+button.small{min-height:46px;padding:0 12px;border-radius:9px;border:1.5px solid var(--line);background:var(--tint);font-size:14px;font-weight:600;white-space:nowrap}
+.err{font-weight:500;font-size:14px;line-height:1.4;color:var(--rogue-ink)}.err:empty{display:none}
+.helper{background:var(--paper);border:1.5px solid var(--line);border-radius:14px;padding:20px 20px 8px;margin:6px 0 8px}
+.hint{font-size:15px;color:var(--muted)}
+.range{font-size:15px;margin:0 0 10px}
+.warns{list-style:none;padding:0!important;margin:0 0 10px}
+.warns li{background:var(--warn-soft);color:var(--warn);border-radius:9px;padding:9px 12px;font-size:15px}
+.aside-note{font-size:15px;color:var(--muted)}
+.why-link{font-size:15px;color:var(--muted);border-top:1px dashed var(--line);padding-top:12px;margin-top:6px}
+.mine{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 16px}
+.mine div{background:var(--paper);border:1.5px solid var(--line);border-radius:10px;padding:8px 12px}
+.mine dt,.mycard dt{font-size:13px;color:var(--muted)}.mine dd,.mycard dd{margin:0;font:15px var(--mono);overflow-wrap:anywhere}
+.trouble{width:100%;border-collapse:collapse;font-size:16px;margin:4px 0 16px}
+.trouble th{text-align:left;font-size:14px;color:var(--muted);font-weight:600;padding:0 12px 8px 0;border-bottom:1.5px solid var(--line)}
+.trouble td{padding:10px 12px 10px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.trouble td:first-child{font-weight:600;width:42%}
+.msg{display:flex;flex-direction:column;align-items:flex-start;gap:10px;margin:0 0 16px}
+.msg textarea{width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);font:14px/1.6 var(--mono);resize:vertical}
+.mycard{position:sticky;top:84px;background:var(--paper);border:1.5px solid var(--line);border-radius:14px;padding:18px}
+.mycard h2{font:600 18px var(--display);margin:0 0 2px}
+.mc-state{font-size:14px;color:var(--muted);margin:0 0 12px}
+.mycard dl{margin:0 0 14px;display:grid;gap:8px}
+.mycard nav{border-top:1px solid var(--line);padding-top:12px}
+.mycard ol{margin:0;padding-left:20px;font-size:15px}.mycard li{margin:0 0 4px}
+.mycard a{color:var(--muted);text-decoration:none}.mycard a:hover{color:var(--ink);text-decoration:underline}
+.mycard a.on{color:var(--ink);font-weight:600}
+.why-intro{max-width:1240px;margin:0 auto;padding:28px max(16px,3vw) 0}
+.app{height:100vh;height:100dvh}
+.app .top h2{font:600 clamp(20px,1.7vw,26px)/1.1 var(--display);letter-spacing:-.015em;margin:0 0 4px;white-space:nowrap}
+.site-foot{max-width:1240px;margin:0 auto;padding:28px max(16px,3vw) 40px;font-size:14px;color:var(--muted)}
+.site-foot a{color:var(--college-ink)}
+@media(max-width:1099px){.gd{grid-template-columns:minmax(0,1fr)}.mycard{display:none}}
+@media(max-width:899px){
+ .hero-in{grid-template-columns:minmax(0,1fr)}
+ .verdict,.fields{grid-template-columns:minmax(0,1fr)}
+ .mine{grid-template-columns:1fr 1fr}
+ .st{grid-template-columns:36px minmax(0,1fr);gap:0 14px}.num{width:36px;height:36px;font-size:17px}.st::before{left:16px;top:42px}
+ .app .top h2{white-space:normal}
+ .osbar-l{display:none}
+ .osbar{padding-inline:12px}.seg{gap:2px;padding:3px}.seg button{padding:0 9px;font-size:14px}.seg-sep{margin:0 2px}
+}
+@media print{
+ .osbar,.app,.mycard,.hero-cta,.copy,#useSug,.symptom,.insp,.why-link{display:none!important}
+ body{background:#fff;color:#000}.gd{display:block}pre.cmd{background:#f3f3f3;color:#000;border:1px solid #999}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}.upstream{animation:none}.pk-ring{animation:none;opacity:.35;transform:scale(1.5)}}
+</style>
+</head>
+<body>
+<header class="hero" id="top">
+ <div class="hero-in">
+  <div class="hero-text">
+   <p class="crumb"><a href="../">Hostel LAN Help</a></p>
+   <h1>Hostel LAN connected but no internet? Fix it with a static IP</h1>
+   <p class="lead-in">Your laptop says it's connected to the hostel Ethernet, but nothing loads, and its address starts with 192.168. Usually that means someone's home router is plugged in the wrong way and is handing out bad settings. You can get yourself back online in about ten minutes, then get it fixed for everyone.</p>
+   <div class="hero-cta"><a class="cta" href="#s1">Start the fix</a><a class="cta ghost" href="#why">See why it happens</a></div>
+   <p class="need">You'll need admin rights on your laptop, and your hostel's network settings. Step 2 shows where to find them.</p>
+  </div>
+  <figure class="symptom" aria-label="Example ipconfig output showing settings from a rogue router">
+   <pre><span class="dim">Ethernet adapter Ethernet:</span>
+   IPv4 Address. . . : <b>192.168.0.105</b>
+   Subnet Mask . . . : 255.255.255.0
+   Default Gateway . : <b>192.168.0.1</b>
+   DHCP Server . . . : <b>192.168.0.1</b></pre>
+   <figcaption>Seeing addresses like these on a hostel network that normally uses a different range? That's the sign.</figcaption>
+  </figure>
+ </div>
+</header>
+
+<main class="guide" id="fix">
+ <div class="osbar" role="group" aria-label="Show steps for">
+  <span class="osbar-l">Show steps for</span>
+  <div class="seg" id="osSeg">
+   <button type="button" data-os="win" aria-pressed="true">Windows</button><button type="button" data-os="mac" aria-pressed="false">macOS</button><button type="button" data-os="linux" aria-pressed="false">Linux</button><span class="seg-sep" aria-hidden="true"></span><button type="button" data-os="android" aria-pressed="false">Android</button><button type="button" data-os="iphone" aria-pressed="false">iPhone</button>
+  </div>
+ </div>
+
+ <div class="gd">
+ <div class="steps-col">
+
+ <section class="st" id="s1" aria-labelledby="s1h">
+  <span class="num" aria-hidden="true">1</span>
+  <div class="st-body">
+   <h2 id="s1h">Check that this is your problem</h2>
+   <p>Look at the settings your device has right now.</p>
+   <div class="os" data-os="win"><ol><li>Press Start, type <b>cmd</b> and open Command Prompt.</li><li>Run this and look under <b>Ethernet adapter</b>:</li></ol>
+    <pre class="cmd"><code>ipconfig /all</code></pre>
+    <p>Read <b>IPv4 Address</b>, <b>Default Gateway</b> and <b>DHCP Server</b>.</p></div>
+   <div class="os" data-os="mac"><ol><li>Open System Settings → Network → Ethernet → Details… → TCP/IP. Read <b>IP address</b> and <b>Router</b>.</li><li>To see which server gave you the address, run this in Terminal (<code>en0</code> is built-in Ethernet; USB adapters are <code>en5</code>, <code>en6</code>…, and <code>networksetup -listallhardwareports</code> lists them):</li></ol>
+    <pre class="cmd"><code>ipconfig getoption en0 server_identifier</code></pre></div>
+   <div class="os" data-os="linux"><p>In a terminal, the address, then the gateway (the line starting <b>default via</b>), then the DHCP server:</p>
+    <pre class="cmd"><code>ip -4 addr show
+ip route
+nmcli -f DHCP4 device show | grep server_identifier</code></pre></div>
+   <div class="os" data-os="android"><p>Settings → Network &amp; internet → Internet → tap the gear next to the hostel network. Read <b>IP address</b> and <b>Gateway</b> (on some phones they're under Advanced or Network details).</p></div>
+   <div class="os" data-os="iphone"><p>Settings → Wi-Fi → tap ⓘ next to the hostel network. Read <b>IP Address</b> and <b>Router</b>.</p></div>
+
+   <div class="verdict">
+    <div class="yes"><h3>It's this problem if</h3><ul><li>the gateway or DHCP server is <code>192.168.0.1</code> or <code>192.168.1.1</code>, or anything that isn't your hostel's, <em>and</em></li><li>your address is in that same 192.168 or 10.0 range instead of the hostel's usual one.</li></ul></div>
+    <div class="no"><h3>It's something else if</h3><ul><li>your address is in the hostel's normal range with the hostel's gateway, or</li><li>it starts with <code>169.254</code>: nothing answered at all.</li></ul><p><a href="../">Other hostel LAN problems</a></p></div>
+   </div>
+
+   <div class="note-box">
+    <h3>Before you change anything: note the rogue router's details</h3>
+    <p>The DHCP server you see now is the rogue router. Step 7 uses its address and MAC address to get it removed, and you can only read the MAC while you're still on its settings.</p>
+    <div class="os" data-os="win"><pre class="cmd"><code>arp -a <span data-f="rogue">192.168.0.1</span></code></pre></div>
+    <div class="os" data-os="mac"><pre class="cmd"><code>arp -n <span data-f="rogue">192.168.0.1</span></code></pre></div>
+    <div class="os" data-os="linux"><pre class="cmd"><code>ip neigh show <span data-f="rogue">192.168.0.1</span></code></pre></div>
+    <div class="os" data-os="android iphone"><p>Phones can't show it; use a laptop on the same network if you can.</p></div>
+    <div class="fields two">
+     <label>Rogue DHCP server<input id="rRogue" inputmode="decimal" autocomplete="off" placeholder="192.168.0.1"></label>
+     <label>Its MAC address<input id="rMac" autocomplete="off" spellcheck="false" placeholder="aa:bb:cc:11:22:33"></label>
+    </div>
+   </div>
+   <p class="why-link">Watch this go wrong: <a href="#step-4">the rogue offer wins (walkthrough step 4)</a></p>
+  </div>
+ </section>
+
+ <section class="st" id="s2" aria-labelledby="s2h">
+  <span class="num" aria-hidden="true">2</span>
+  <div class="st-body">
+   <h2 id="s2h">Get your hostel's correct settings</h2>
+   <p class="warn-line"><b>Don't copy what your laptop shows now.</b> Those settings came from the rogue router.</p>
+   <p>You need the hostel's <b>gateway</b>, <b>subnet mask</b> and <b>DNS server</b>. Where to get them, best first:</p>
+   <ol>
+    <li><b>Hostel IT, the warden's office, or the welcome email or notice board.</b> Ask them for a free address too, and skip step 3.</li>
+    <li><b>A friend on the same hostel network whose internet works.</b> On their laptop, look at the same screen as step 1 and copy the subnet mask, gateway and DNS servers. Not their IP address: that one's taken.</li>
+   </ol>
+   <form class="helper" id="helper" autocomplete="off" novalidate>
+    <h3>Enter them here</h3>
+    <p class="hint" id="exNote">Every hostel, block and wing can use a different network, so there are no defaults here. Type in your own, and every command below fills in with them.</p>
+    <div class="fields">
+     <label>Gateway<input id="fGw" inputmode="decimal" value="" placeholder="e.g. 10.20.30.1" aria-describedby="eGw"><span class="err" id="eGw"></span></label>
+     <label>Subnet mask<input id="fMask" inputmode="decimal" value="" placeholder="e.g. 255.255.255.0" aria-describedby="eMask"><span class="err" id="eMask"></span></label>
+     <label>DNS server <span class="opt">optional, uses the gateway if empty</span><input id="fDns" inputmode="decimal" value="" placeholder="same as gateway" aria-describedby="eDns"><span class="err" id="eDns"></span></label>
+     <label>Your address<span class="ip-row"><input id="fIp" inputmode="decimal" value="" placeholder="suggested once the above is filled" aria-describedby="eIp"><button type="button" id="useSug" class="small">Use suggested</button></span><span class="err" id="eIp"></span></label>
+    </div>
+    <p class="range" id="range" aria-live="polite"></p>
+    <ul class="warns" id="warns" aria-live="polite"></ul>
+   </form>
+  </div>
+ </section>
+
+ <section class="st" id="s3" aria-labelledby="s3h">
+  <span class="num" aria-hidden="true">3</span>
+  <div class="st-body">
+   <h2 id="s3h">Make sure nobody else is using your address</h2>
+   <p>If two devices use the same address, both lose their connection, so you'd be breaking a neighbour's internet to fix yours. The helper suggests an address near the top of the range, because DHCP usually hands out low addresses first.</p>
+   <div class="os" data-os="win mac"><p>Windows and macOS check this for you when you save the address in step 4. If you then see <b>“IP address conflict”</b> (Windows) or <b>“Another device on the network is using your computer's IP address”</b> (macOS), come back to step 2 and pick a different address.</p></div>
+   <div class="os" data-os="linux"><p>Check before you set it. Replace <code>eth0</code> with your Ethernet interface (<code>ip link</code> lists them):</p>
+    <pre class="cmd"><code>sudo arping -D -c 3 -I eth0 <span data-f="ip">[your IP]</span></code></pre>
+    <p><b>Received 0 response(s)</b> means it's free. If anything replies, pick a different address.</p></div>
+   <div class="os" data-os="android iphone"><p>Phones don't always warn you about a clash. Use an address the hostel gave you, or one you've already checked from a laptop.</p></div>
+   <p class="aside-note">Why not just ping it? Windows laptops ignore pings by default, so no reply doesn't mean the address is free.</p>
+  </div>
+ </section>
+
+ <section class="st" id="s4" aria-labelledby="s4h">
+  <span class="num" aria-hidden="true">4</span>
+  <div class="st-body">
+   <h2 id="s4h">Set the static IP</h2>
+   <dl class="mine" aria-label="Your settings">
+    <div><dt>IP address</dt><dd data-f="ip">[your IP]</dd></div><div><dt>Subnet mask</dt><dd data-f="mask">[subnet mask]</dd></div><div><dt>Gateway</dt><dd data-f="gw">[gateway]</dd></div><div><dt>DNS</dt><dd data-f="dns">[DNS]</dd></div>
+   </dl>
+   <div class="os" data-os="win">
+    <ol><li>Settings → Network &amp; internet → Ethernet.</li><li>Next to <b>IP assignment</b>, choose <b>Edit</b>, then <b>Manual</b>, and turn on <b>IPv4</b>.</li><li>Enter the IP address, subnet mask, gateway and preferred DNS above, then <b>Save</b>. If it asks for <b>Subnet prefix length</b> instead, enter <b data-f="prefix">[prefix]</b>.</li></ol>
+    <p class="or">Or in Terminal, opened as administrator (if your adapter isn't called “Ethernet”, <code>netsh interface show interface</code> shows its name):</p>
+    <pre class="cmd"><code>netsh interface ipv4 set address name="Ethernet" static <span data-f="ip">[your IP]</span> <span data-f="mask">[subnet mask]</span> <span data-f="gw">[gateway]</span>
+netsh interface ipv4 set dnsservers name="Ethernet" static <span data-f="dns">[DNS]</span> primary</code></pre></div>
+   <div class="os" data-os="mac">
+    <ol><li>System Settings → Network → Ethernet (a USB adapter may be called “USB 10/100/1000 LAN”) → Details… → TCP/IP.</li><li>Set <b>Configure IPv4</b> to <b>Manually</b>, then enter the IP address, subnet mask and router (the gateway).</li><li>Open the <b>DNS</b> tab, press <b>+</b>, add the DNS server, then <b>OK</b>.</li></ol>
+    <p class="or">Or in Terminal (<code>networksetup -listallnetworkservices</code> shows the service name):</p>
+    <pre class="cmd"><code>sudo networksetup -setmanual "Ethernet" <span data-f="ip">[your IP]</span> <span data-f="mask">[subnet mask]</span> <span data-f="gw">[gateway]</span>
+sudo networksetup -setdnsservers "Ethernet" <span data-f="dns">[DNS]</span></code></pre></div>
+   <div class="os" data-os="linux">
+    <ol><li>Settings → Network → the gear next to <b>Wired</b> → <b>IPv4</b>.</li><li>Choose <b>Manual</b>, enter the address, netmask and gateway, turn off automatic DNS and enter the DNS server.</li><li><b>Apply</b>, then switch Wired off and on.</li></ol>
+    <p class="or">Or with NetworkManager (<code>nmcli connection show</code> shows the connection name):</p>
+    <pre class="cmd"><code>sudo nmcli connection modify "Wired connection 1" ipv4.method manual ipv4.addresses <span data-f="ip">[your IP]</span>/<span data-f="prefix">[prefix]</span> ipv4.gateway <span data-f="gw">[gateway]</span> ipv4.dns <span data-f="dns">[DNS]</span>
+sudo nmcli connection up "Wired connection 1"</code></pre></div>
+   <div class="os" data-os="android">
+    <p>Only if the hostel Wi-Fi has the same problem. Menu names vary by brand.</p>
+    <ol><li>Settings → Network &amp; internet → Internet → the gear next to the hostel network → <b>Edit</b> (pencil).</li><li><b>Advanced options</b> → <b>IP settings</b> → <b>Static</b>.</li><li>IP address <b data-f="ip">[your IP]</b>, gateway <b data-f="gw">[gateway]</b>, network prefix length <b data-f="prefix">[prefix]</b>, DNS 1 <b data-f="dns">[DNS]</b>, then <b>Save</b>.</li></ol></div>
+   <div class="os" data-os="iphone">
+    <p>Only if the hostel Wi-Fi has the same problem.</p>
+    <ol><li>Settings → Wi-Fi → ⓘ next to the hostel network → <b>Configure IP</b> → <b>Manual</b>.</li><li>Enter the IP address, subnet mask and router (the gateway), then <b>Save</b>.</li><li>Back on the network screen: <b>Configure DNS</b> → <b>Manual</b> → <b>Add Server</b>.</li></ol></div>
+   <p class="aside-note">These settings apply to this one connection only, so other Wi-Fi networks keep working as usual.</p>
+   <p class="why-link">Why this works: <a href="#step-6">a static IP skips DHCP entirely (walkthrough step 6)</a></p>
+  </div>
+ </section>
+
+ <section class="st" id="s5" aria-labelledby="s5h">
+  <span class="num" aria-hidden="true">5</span>
+  <div class="st-body">
+   <h2 id="s5h">Check that it works</h2>
+   <div class="os" data-os="win"><pre class="cmd"><code>ping <span data-f="gw">[gateway]</span>
+ping 1.1.1.1
+nslookup example.com</code></pre></div>
+   <div class="os" data-os="mac linux"><pre class="cmd"><code>ping -c 4 <span data-f="gw">[gateway]</span>
+ping -c 4 1.1.1.1
+nslookup example.com</code></pre></div>
+   <div class="os" data-os="android iphone"><p>Open any website. If it loads, you're done.</p></div>
+   <p>Replies from the gateway, then from 1.1.1.1, then an address for example.com: you're online. If not:</p>
+   <table class="trouble">
+    <thead><tr><th scope="col">What you see</th><th scope="col">What to do</th></tr></thead>
+    <tbody>
+     <tr><td>The gateway doesn't reply</td><td>Check for typos, check the mask, and make sure the cable is in.</td></tr>
+     <tr><td>The gateway replies, 1.1.1.1 doesn't</td><td>The gateway address is wrong, or the hostel blocks ping. Try a website anyway.</td></tr>
+     <tr><td>1.1.1.1 replies, websites don't load</td><td>A DNS problem: check the DNS server you entered.</td></tr>
+     <tr><td>“IP address conflict”</td><td>Someone else has that address. Go back to step 2 and pick another.</td></tr>
+     <tr><td>A login page appears</td><td>That's your hostel's normal sign-in. Log in as usual.</td></tr>
+    </tbody>
+   </table>
+   <p class="why-link">See the path your ping takes: <a href="#step-7">the real gateway answers (walkthrough step 7)</a></p>
+  </div>
+ </section>
+
+ <section class="st" id="s6" aria-labelledby="s6h">
+  <span class="num" aria-hidden="true">6</span>
+  <div class="st-body">
+   <h2 id="s6h">Switch back to automatic later</h2>
+   <p>A static IP only works on this one network. Switch back once the rogue router is gone, when you change rooms or hostels, or before you plug in at home or in a lab, or the connection won't work there.</p>
+   <div class="os" data-os="win"><p>Settings → Network &amp; internet → Ethernet → IP assignment → Edit → <b>Automatic (DHCP)</b>. Or, as administrator:</p>
+    <pre class="cmd"><code>netsh interface ipv4 set address name="Ethernet" source=dhcp
+netsh interface ipv4 set dnsservers name="Ethernet" source=dhcp</code></pre></div>
+   <div class="os" data-os="mac"><p>Details… → TCP/IP → Configure IPv4: <b>Using DHCP</b>, and remove the DNS server you added. Or:</p>
+    <pre class="cmd"><code>sudo networksetup -setdhcp "Ethernet"
+sudo networksetup -setdnsservers "Ethernet" Empty</code></pre></div>
+   <div class="os" data-os="linux"><p>IPv4 → <b>Automatic (DHCP)</b>, and turn automatic DNS back on. Or:</p>
+    <pre class="cmd"><code>sudo nmcli connection modify "Wired connection 1" ipv4.method auto ipv4.addresses "" ipv4.gateway "" ipv4.dns ""
+sudo nmcli connection up "Wired connection 1"</code></pre></div>
+   <div class="os" data-os="android"><p>The same screen as step 4: IP settings → <b>DHCP</b>.</p></div>
+   <div class="os" data-os="iphone"><p>Configure IP → <b>Automatic</b>, and Configure DNS → <b>Automatic</b>.</p></div>
+  </div>
+ </section>
+
+ <section class="st" id="s7" aria-labelledby="s7h">
+  <span class="num" aria-hidden="true">7</span>
+  <div class="st-body">
+   <h2 id="s7h">Get it fixed for everyone</h2>
+   <p>Your static IP fixes only your laptop. The rogue router is still breaking everyone else's connection, and anyone who doesn't know this trick stays offline. Send this to hostel IT or the warden:</p>
+   <div class="fields two">
+    <label>Hostel and room<input id="rRoom" autocomplete="off" placeholder="Block C, room 101"></label>
+    <label>When you saw it<input id="rTime" autocomplete="off"></label>
+   </div>
+   <div class="msg">
+    <textarea id="rMsg" rows="9" aria-label="Message to send" spellcheck="false"></textarea>
+    <button type="button" class="cta small" id="rCopy">Copy message</button>
+   </div>
+   <p><b>If it's your own router:</b> plug the wall cable into its <b>WAN</b> or <b>Internet</b> port, or, if you only use it for Wi-Fi, turn off its DHCP server.</p>
+   <p class="why-link">How the admin finds and blocks it: <a href="#step-9">trace the MAC</a> and <a href="#step-10">DHCP snooping (walkthrough steps 9 and 10)</a></p>
+  </div>
+ </section>
+ </div>
+
+ <aside class="mycard" aria-label="Your settings">
+  <h2>Your settings</h2>
+  <p class="mc-state" id="mcState">Not filled in yet. Enter them in step 2.</p>
+  <dl>
+   <div><dt>IP address</dt><dd data-f="ip">[your IP]</dd></div><div><dt>Subnet mask</dt><dd data-f="mask">[subnet mask]</dd></div><div><dt>Gateway</dt><dd data-f="gw">[gateway]</dd></div><div><dt>DNS</dt><dd data-f="dns">[DNS]</dd></div>
+  </dl>
+  <nav aria-label="Steps"><ol>
+   <li><a href="#s1">Check it's this problem</a></li><li><a href="#s2">Get the settings</a></li><li><a href="#s3">Check the address is free</a></li><li><a href="#s4">Set the static IP</a></li><li><a href="#s5">Check it works</a></li><li><a href="#s6">Switch back later</a></li><li><a href="#s7">Get it fixed</a></li>
+  </ol></nav>
+ </aside>
+ </div>
+</main>
+
+<section class="app" id="why" aria-labelledby="why-title">
+ <header class="top">
+  <h2 id="why-title">Why this works, step by step</h2>
+  <nav class="steps" id="steps" aria-label="Walkthrough steps"></nav>
+ </header>
+
+ <div class="main">
+  <section class="fig" aria-label="Network diagram">
+   <div class="canvas" id="canvas">
+   <svg id="net" viewBox="-45 0 1180 710" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Rooms 101 and 102 and the rogue router in Room 103 connect through wall jacks and a patch panel to the hostel switch. The hostel router connects to switch port 4 and up to the campus network; the rogue router's WAN port is empty.">
+    <defs>
+     <symbol id="g-laptop" viewBox="0 0 64 48"><rect x="12" y="6" width="40" height="27" rx="3" style="fill:var(--tint)" stroke="currentColor" stroke-width="2.6"/><path d="M5 38h54l-4 6H9z" style="fill:var(--tint)" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/></symbol>
+     <symbol id="g-router" viewBox="0 0 64 48"><path d="M18 22V7M46 22V7" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><rect x="5" y="22" width="54" height="20" rx="5" style="fill:var(--tint)" stroke="currentColor" stroke-width="2.6"/><circle cx="15" cy="32" r="2.4" fill="currentColor"/><circle cx="23" cy="32" r="2.4" fill="currentColor"/><path d="M35 32h15" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></symbol>
+     <symbol id="g-switch" viewBox="0 0 64 48"><rect x="4" y="13" width="56" height="24" rx="4" style="fill:var(--tint)" stroke="currentColor" stroke-width="2.6"/><g fill="currentColor"><rect x="11" y="21" width="7" height="6" rx="1"/><rect x="22" y="21" width="7" height="6" rx="1"/><rect x="33" y="21" width="7" height="6" rx="1"/><rect x="44" y="21" width="7" height="6" rx="1"/></g></symbol>
+     <symbol id="g-cloud" viewBox="0 0 64 48"><path d="M17 38c-7 0-11-5-11-10 0-6 5-10 10-10 2-7 8-11 15-10 5 1 8 4 10 8 8-2 16 3 16 11 0 6-5 11-12 11z" style="fill:var(--tint)" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/></symbol>
+    </defs>
+
+    <g id="rackg" class="rackg"><rect class="rack" x="330" y="214" width="440" height="376" rx="18"/><text class="ts" x="350" y="578">Network closet</text></g>
+
+    <path id="wire-room101" class="wire" d="M200 190 H436 Q460 190 460 214 V268"/>
+    <path id="wire-core" class="wire" d="M900 190 H664 Q640 190 640 214 V268"/>
+    <path id="wire-room102" class="wire" d="M200 650 H298 Q312 650 312 636 V314 Q312 300 326 300 H506 Q520 300 520 286 V268"/>
+    <path id="wire-rogue" class="wire" d="M900 650 H802 Q788 650 788 636 V314 Q788 300 774 300 H594 Q580 300 580 286 V268"/>
+    <path id="wire-core-upstream" class="upstream" d="M1078 105 V77"/>
+    <path id="patch-room101" class="lead" d="M460 268 V449"/>
+    <path id="patch-room102" class="lead" d="M520 268 V449"/>
+    <path id="patch-rogue" class="lead" d="M580 268 V449"/>
+    <path id="patch-core" class="lead" d="M640 268 V449"/>
+
+    <g id="node-internet" class="node sm" transform="translate(1078 77) scale(.8) translate(-1050 -70)">
+     <rect class="card" x="880" y="14" width="210" height="56" rx="28"/>
+     <use href="#g-cloud" class="glyph" x="894" y="20" width="54" height="42"/>
+     <text class="tb" x="956" y="48" style="fill:var(--ink);font-weight:600">Campus / ISP</text>
+    </g>
+
+    <g id="node-room101" class="node sm" transform="translate(200 190) scale(.8) translate(-280 -207)">
+     <rect class="card" x="10" y="110" width="270" height="140" rx="16"/>
+     <use href="#g-laptop" class="glyph" x="22" y="128" width="62" height="47"/>
+     <text class="tt" x="94" y="148">Room 101</text>
+     <text class="tb" x="94" y="174">Your laptop</text>
+     <text id="ip101" class="tm" x="94" y="204"></text>
+     <text id="src101" class="ts" x="94" y="230"></text>
+     <rect class="jack" x="268" y="196" width="24" height="22" rx="4"/>
+    </g>
+
+    <g id="node-core" class="node sm" transform="translate(900 190) scale(.8) translate(-820 -207)">
+     <rect class="card" x="820" y="110" width="270" height="140" rx="16"/>
+     <use href="#g-router" class="glyph" x="834" y="128" width="62" height="47"/>
+     <text class="tt" x="904" y="148">Hostel router</text>
+     <text class="tb" x="904" y="174">The real gateway</text>
+     <text class="tm good" x="904" y="204">10.20.30.1</text>
+     <text class="ts" x="904" y="230">LAN on switch P04</text>
+     <rect class="jack" x="808" y="196" width="24" height="22" rx="4"/>
+     <rect class="wan-ok" x="1034" y="100" width="32" height="20" rx="4"/>
+     <text class="ts good" x="1026" y="96" text-anchor="end">WAN</text>
+    </g>
+
+    <g id="node-room102" class="node sm" transform="translate(200 650) scale(.8) translate(-280 -627)">
+     <rect class="card" x="10" y="530" width="270" height="140" rx="16"/>
+     <use href="#g-laptop" class="glyph" x="22" y="548" width="62" height="47"/>
+     <text class="tt" x="94" y="568">Room 102</text>
+     <text class="tb" x="94" y="594">Neighbour's laptop</text>
+     <text id="ip102" class="tm" x="94" y="624"></text>
+     <text id="src102" class="ts" x="94" y="650"></text>
+     <rect class="jack" x="268" y="616" width="24" height="22" rx="4"/>
+    </g>
+
+    <g id="node-rogue" class="node sm" transform="translate(900 650) scale(.8) translate(-820 -627)">
+     <rect class="card" x="820" y="530" width="270" height="140" rx="16"/>
+     <path id="room-rogue-lead" class="lead" d="M874 586 V613 Q874 627 860 627 H820"/>
+     <use href="#g-router" class="glyph" x="846" y="546" width="56" height="42"/>
+     <text class="tt" x="916" y="568">Room 103</text>
+     <text class="tb" x="916" y="594">Rogue router</text>
+     <text class="tm bad" x="916" y="624">192.168.0.1</text>
+     <text class="ts" x="916" y="650">LAN in wall jack</text>
+     <rect class="jack" x="808" y="616" width="24" height="22" rx="4"/>
+     <rect class="wan-empty" x="1034" y="520" width="32" height="20" rx="4"/>
+     <path d="M1043 525l14 10m0-10l-14 10" stroke="var(--rogue)" stroke-width="2.4" stroke-linecap="round"/>
+     <text class="ts bad" x="1026" y="516" text-anchor="end">WAN: no cable</text>
+    </g>
+
+    <g id="node-panel" class="node">
+     <rect class="card" x="370" y="240" width="360" height="110" rx="12"/>
+     <rect class="sport" x="440" y="252" width="40" height="32" rx="5"/><rect class="sport" x="500" y="252" width="40" height="32" rx="5"/>
+     <rect class="sport" x="560" y="252" width="40" height="32" rx="5"/><rect class="sport" x="620" y="252" width="40" height="32" rx="5"/>
+     <text class="tnum" x="460" y="274">01</text><text class="tnum" x="520" y="274">02</text><text class="tnum" x="580" y="274">03</text><text class="tnum" x="640" y="274">04</text>
+     <text class="tt" x="550" y="320" text-anchor="middle" style="font-size:20px">Patch panel</text>
+     <text class="ts" x="550" y="340" text-anchor="middle">Passive: joins wall runs to short leads</text>
+    </g>
+
+    <g id="node-switch" class="node">
+     <rect class="card" x="360" y="420" width="380" height="136" rx="14"/>
+     <rect class="sport" x="440" y="434" width="40" height="30" rx="5"/><rect class="sport" x="500" y="434" width="40" height="30" rx="5"/>
+     <rect class="sport" x="560" y="434" width="40" height="30" rx="5"/><rect class="sport" x="620" y="434" width="40" height="30" rx="5"/>
+     <circle id="led1" class="led" cx="460" cy="449" r="6"/><circle id="led2" class="led" cx="520" cy="449" r="6"/>
+     <circle id="led3" class="led" cx="580" cy="449" r="6"/><circle id="led4" class="led" cx="640" cy="449" r="6"/>
+     <text class="tnum" x="460" y="484">P01</text><text class="tnum" x="520" y="484">P02</text><text class="tnum" x="580" y="484">P03</text><text class="tnum" x="640" y="484">P04</text>
+     <use href="#g-switch" class="glyph" x="376" y="492" width="48" height="36"/>
+     <text class="tt" x="432" y="516">Hostel switch</text>
+     <text class="ts" x="432" y="540">Floods broadcasts within the VLAN</text>
+    </g>
+
+    <g id="packets"></g>
+
+    <g id="block" hidden>
+     <text class="drop-t" x="580" y="372">Dropped</text>
+     <circle cx="580" cy="394" r="15" fill="var(--rogue)" stroke="var(--paper)" stroke-width="3"/>
+     <path d="M574 388l12 12m0-12l-12 12" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+    </g>
+
+    <foreignObject id="capFO" x="22" y="270" width="262" height="240">
+     <div xmlns="http://www.w3.org/1999/xhtml" class="cap" id="cap"><span class="cap-n" id="capN"></span><div><p id="capT"></p><button type="button" class="cap-btn" id="capBtn" hidden>Inspect this packet</button></div></div>
+    </foreignObject>
+   </svg>
+   </div>
+   <div class="key"><span><i class="dot you"></i><b>Your laptop</b></span><span><i class="dot college"></i><b>Hostel router</b></span><span><i class="dot rogue"></i><b>Rogue router</b></span><span>Dot colour = who sent the packet. <b>Click a dot to inspect it.</b></span><span class="sep"></span><span>Illustrative topology; addresses are examples.</span><a class="qf" href="#fix">Back to the fix steps</a></div>
+  </section>
+
+  <aside class="panel" aria-label="Current step">
+   <div class="pbody" id="pbody">
+    <p class="meta"><span id="stepMeta"></span><span id="pills"></span></p>
+    <h2 id="stepTitle" aria-live="polite"></h2>
+    <p class="lead" id="stepLead"></p>
+    <ol class="beats" id="beats"></ol>
+    <button class="again" id="again" type="button" hidden></button>
+    <div class="check" id="check" hidden>
+     <h3>Check yourself</h3>
+     <p class="q" id="checkQ"></p>
+     <div class="opts" id="checkOpts"></div>
+     <p class="fb" id="checkFb" aria-live="polite"></p>
+    </div>
+    <button class="more" id="more" type="button">More detail on this step</button>
+   </div>
+   <div class="ctrl">
+    <button class="btn" id="prev" type="button" title="Previous step (← key)">Back</button>
+    <button class="btn primary" id="next" type="button" title="Next step (→ key)">Next step</button>
+    <button class="btn icon" id="play" type="button" title="Play all steps" aria-label="Play all steps"><svg viewBox="0 0 16 16" aria-hidden="true"><path id="playIcon" d="M4 2.5v11l9-5.5z"/></svg></button>
+    <button class="btn icon" id="replay" type="button" title="Replay this step" aria-label="Replay this step"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.2a5.8 5.8 0 1 1-5.6 7.3l1.9-.5A3.8 3.8 0 1 0 8 4.2V6.6L4.4 3.2 8 0z"/></svg></button>
+    <button class="btn icon" id="speed" type="button" title="Playback speed" aria-label="Playback speed: 1×">1×</button>
+   </div>
+
+   <div class="sheet" id="sheet" role="dialog" aria-modal="false" aria-labelledby="sheetTitle" hidden>
+    <div class="sheet-head"><h3 id="sheetTitle">More about this step</h3><button class="x" id="close" type="button" aria-label="Close details">×</button></div>
+    <div class="tabs" role="tablist" aria-label="Step details">
+     <button type="button" role="tab" data-tab="story" aria-selected="true">Explanation</button>
+     <button type="button" role="tab" data-tab="packet" aria-selected="false">Packet</button>
+     <button type="button" role="tab" data-tab="laptop" aria-selected="false">Laptop</button>
+     <button type="button" role="tab" data-tab="concept" aria-selected="false">Concept</button>
+    </div>
+    <div class="det" role="tabpanel"><h4 id="detHead"></h4><div id="detBody"></div></div>
+   </div>
+  </aside>
+ </div>
+</section>
+
+<footer class="site-foot"><p>Addresses in the examples are illustrative; your hostel's real settings come from its network administrator. Part of <a href="../">Hostel LAN Help</a>, free and open. <a href="https://github.com/theskylighter/hostel-lan-help">Source on GitHub</a>.</p></footer>
+
+<div class="insp" id="insp" hidden>
+ <div class="insp-back" id="inspBack"></div>
+ <div class="insp-box" role="dialog" aria-modal="true" aria-labelledby="inspTitle">
+  <div class="insp-head"><div><p class="meta" id="inspCtx"></p><h3 id="inspTitle"></h3></div><button class="x" id="inspClose" type="button" aria-label="Close packet inspector">×</button></div>
+  <div class="enc" id="enc" aria-label="How the layers wrap each other, sized by bytes"></div>
+  <div class="insp-body">
+   <div class="tree" id="tree"></div>
+   <div class="hexpane"><p class="hex-h">Raw bytes <span>· hover a field or a byte</span></p><div class="hex" id="hex"></div></div>
+  </div>
+  <p class="insp-foot">Sample capture: a Linux laptop (dhclient, ping), the hostel router and a home router running its own DHCP server. Field layout, lengths and checksums are real; MAC addresses, IDs and times are examples. The animation pauses while this is open.</p>
+ </div>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const NS='http://www.w3.org/2000/svg';
+const wires={room101:$('wire-room101'),room102:$('wire-room102'),core:$('wire-core'),rogue:$('wire-rogue')};
+const leads={room101:$('patch-room101'),room102:$('patch-room102'),core:$('patch-core'),rogue:$('patch-rogue')};
+const roomLead={rogue:$('room-rogue-lead')};
+const upPath=$('wire-core-upstream');
+const portOf={room101:1,room102:2,rogue:3,core:4};
+const fillOf={you:'var(--you)',college:'var(--college)',rogue:'var(--rogue)'};
+const chapters=['Setup','The attack','Workaround','Find it','Fix',''];
+const layerName={1:'Layer 1 · Physical',2:'Layer 2 · Ethernet',3:'Layer 3 · IP'};
+const R102={ok:['10.20.30.51','','College DHCP lease'],hear:['10.20.30.51','','Hears broadcast'],risk:['10.20.30.51','bad','At risk on renewal'],safe:['10.20.30.51','good','Protected']};
+const CAP={l:[-22,250],r:[852,250]};
+
+/* beats: [text, trigger (route index, 'end' or null for static), caption side l/r, tone] */
+const S=[
+{t:'The network at rest',ch:0,layers:[1],
+ lead:'Four cable runs meet at the patch panel and switch. Meet the three devices before any packet moves.',
+ r101:['No address','','Waiting for DHCP'],r102:R102.ok,routes:[],
+ beats:[['Rooms 101 and 102 are ordinary laptops that get addresses from DHCP.',null,'l'],['The hostel router is the real gateway. Its WAN cable goes up to campus.',null,'r'],['Room 103 has a home router plugged in LAN-side. Its WAN port is empty.',null,'r','bad']],
+ cap:['Press Next step to send the first packet.','l'],
+ story:'The hostel router has two separate connections. Its LAN side plugs into switch port P04; its WAN side has a cable up to the campus or ISP network.\n\nRoom 103 is different. The rogue router\'s LAN port is plugged into the room wall jack, so its DHCP server can be heard on the hostel network. Its WAN port is empty: it can still hand out addresses, but it has no path to the Internet.\n\nThe patch panel is passive. It only joins the permanent in-wall runs to short patch leads that reach the switch.',
+ packet:{h:'No packet yet',body:'The laptop has no DHCP lease yet. The Ethernet link can be physically up even though the computer has no usable IPv4 settings.'},
+ client:{h:'Starting state',rows:[['IPv4 address','Not assigned'],['Subnet mask','Not assigned'],['Default gateway','Not assigned'],['DHCP client','Waiting']]},
+ concept:{h:'The physical path',body:'Rogue router LAN port → room patch cord → wall jack → permanent in-wall Cat6 → patch panel port 03 → patch lead → switch P03. Its WAN socket is empty, so there is no router-to-ISP cable.\n\nHostel router LAN → switch P04; hostel router WAN → campus or ISP. These are two separate links with different jobs.'}},
+
+{t:'Discover leaves Room 101',ch:1,layers:[2,1],
+ lead:'Your laptop has no address yet, so it shouts to the whole network for one.',
+ r101:['0.0.0.0','','Sending Discover'],r102:R102.ok,on:['room101'],
+ routes:[['room101','in','you','Discover',0,'discover']],
+ beats:[['Your laptop broadcasts a DHCP Discover. Click the moving dot to look inside it.',0,'l'],['It reaches switch port P01. The switch learns your laptop\'s MAC there.','end','l']],
+ story:'The laptop doesn\'t yet know its IPv4 address, subnet mask, gateway or DNS servers, so it sends a DHCP Discover.\n\nThe packet leaves the laptop, crosses the room cable, reaches patch panel port 01, runs down the patch lead and enters switch port P01.\n\nThe switch learns the source MAC address on P01. It doesn\'t need to understand DHCP to forward an Ethernet broadcast.',
+ packet:{h:'DHCP Discover fields',rows:[['Ethernet destination','ff:ff:ff:ff:ff:ff (broadcast)'],['Source IP','0.0.0.0'],['Destination IP','255.255.255.255'],['UDP source','68 (client)'],['UDP destination','67 (server)'],['DHCP message','Discover']]},
+ client:{h:'No lease yet',rows:[['IPv4 address','0.0.0.0'],['Subnet mask','Unknown'],['Default gateway','Unknown'],['DHCP state','Discovering'],['DNS','Not yet supplied']]},
+ concept:{h:'DHCP starts before the client has an address',body:'The client broadcasts because it doesn\'t know which DHCP server to contact. The client uses UDP port 68, the server port 67.\n\nThe Ethernet broadcast is what lets every DHCP server in the same VLAN hear the request, including a rogue one.'},
+ quiz:{q:'The switch has this broadcast on P01. Where do copies go?',o:[
+  ['Only to P04, the hostel router',false,'A broadcast has no single destination MAC to look up, so the switch can\'t pick one port.'],
+  ['P02, P03 and P04',true,'Right. A broadcast is flooded to every other port in the VLAN, never back out the port it arrived on.'],
+  ['Every port, including P01',false,'Close, but a switch never sends a frame back out the port it came in on.']]}},
+
+{t:'The switch floods the broadcast',ch:1,layers:[2],
+ lead:'One broadcast in, three copies out. This is how the rogue router gets to hear your laptop.',
+ r101:['0.0.0.0','','Waiting for offers'],r102:R102.hear,on:['room101','room102','rogue','core'],
+ routes:[['room101','in','you','Discover',0,'discover'],['room102','out','you','Copy',1500,'discover'],['rogue','out','you','Copy',1500,'discover'],['core','out','you','Copy',1500,'discover']],
+ beats:[['The Discover arrives on P01.',0,'l'],['The switch floods a copy out P02, P03 and P04, never back out P01.',1,'l'],['Both routers now hear the request, the rogue one included.','end','r','bad']],
+ story:'A Layer 2 switch floods a broadcast to every port in the same VLAN except the one it came in on. Here the copies leave through P02, P03 and P04.\n\nThe rogue router hears the request on its LAN port, because that port is plugged into the wall. Its empty WAN port doesn\'t stop its DHCP server from answering local broadcasts.\n\nThe hostel router hears the request on its LAN side too. It may answer itself, or relay the request to a central DHCP server. Its WAN link carries routed traffic; it doesn\'t extend this broadcast to the Internet.',
+ packet:{h:'What gets copied?',rows:[['Arrived on','P01 (Room 101)'],['Frame type','Ethernet broadcast'],['Sent out','P02, P03, P04'],['Not sent back to','P01'],['Boundary','Same VLAN only']]},
+ client:{h:'No offer accepted yet',rows:[['IPv4 address','Still unassigned'],['DHCP state','Waiting for offers'],['Possible responders','Hostel DHCP and rogue DHCP'],['Other rooms','Hear the broadcast if in the same VLAN']]},
+ concept:{h:'Flooding is not routing',body:'A switch forwards a known unicast frame only to the port where it learned that MAC. A broadcast is flooded to the whole VLAN.\n\n"Nearby rooms" is the symptom; the real boundary is the VLAN. A different VLAN normally blocks this broadcast unless a DHCP relay is configured.'}},
+
+{t:'Two offers come back',ch:1,layers:[3],
+ lead:'Both routers answer, with different settings. DHCP has no way to tell which one is real.',
+ r101:['0.0.0.0','','Two offers to pick'],r102:R102.hear,on:['room101','core'],bad:['rogue'],
+ routes:[['core','in','college','Offer A',0,'offerA'],['room101','out','college','Offer A',1800,'offerA'],['rogue','in','rogue','Offer B',2700,'offerB'],['room101','out','rogue','Offer B',4500,'offerB']],
+ beats:[['The hostel router answers with Offer A: 10.20.30.50.',0,'r','good'],['Offer A reaches your laptop.',1,'l','good'],['The rogue router answers too, with Offer B: 192.168.0.105.',2,'r','bad'],['Offer B arrives. Your laptop now holds two offers.',3,'l','bad']],
+ story:'The real offer comes in through P04 from the hostel router (or through its DHCP relay). In this example it offers 10.20.30.50/24 with gateway 10.20.30.1.\n\nThe rogue offer comes in through P03. It offers 192.168.0.105/24 with gateway 192.168.0.1. With no WAN cable, the rogue router can hand out leases but can\'t reach the Internet.\n\nDepending on DHCP flags, an offer may be broadcast or unicast.',
+ packet:{h:'Compare the two offers',rows:[['Offer A address','10.20.30.50/24 (example)'],['Offer A router (option 3)','10.20.30.1'],['Offer B address','192.168.0.105/24'],['Offer B router (option 3)','192.168.0.1'],['Option 54','Identifies which server offered'],['UDP direction','Server 67 → client 68']]},
+ client:{h:'Two offers available',rows:[['Offer A','10.20.30.50, gateway .1'],['Offer B','192.168.0.105, gateway .1'],['Accepted','Not decided yet'],['Choice','Depends on client and timing']]},
+ concept:{h:'DHCP doesn\'t authenticate the server',body:'A client can receive several offers and picks one according to its own logic and timing. Nothing guarantees the real server wins.\n\nThe useful clues are option 54 (server identifier), option 3 (router) and the Ethernet source MAC. Together they tell the offers apart.'},
+ quiz:{q:'Which offer does the laptop take?',o:[
+  ['Always the hostel offer',false,'DHCP can\'t tell a real server from a rogue one, so there is no such guarantee.'],
+  ['It depends on the client and timing',true,'Right. Many clients simply take the first offer that arrives. Nothing makes the real server win.'],
+  ['Always the rogue offer',false,'Not always. The rogue only wins when the client happens to pick it, often because it answered first.']]}},
+
+{t:'The rogue offer wins',ch:1,layers:[3],
+ lead:'In this run the laptop picks the rogue offer. Nothing physical changes, only its settings.',
+ r101:['192.168.0.105','bad','From rogue DHCP'],r102:R102.risk,on:['room102','core'],bad:['room101','rogue'],
+ routes:[['room101','in','you','Request',0,'request'],['room102','out','you','Copy',100,'request'],['rogue','out','you','Request',100,'request'],['core','out','you','Copy',100,'request'],['rogue','in','rogue','ACK',2700,'ackB'],['room101','out','rogue','ACK',4500,'ackB']],
+ beats:[['Your laptop broadcasts a Request naming the rogue offer.',0,'l'],['The switch floods it to every other port.',1,'l'],['The rogue router confirms with an ACK.',4,'r','bad'],['Your laptop installs 192.168.0.105 with gateway 192.168.0.1.',5,'l','bad']],
+ story:'The laptop broadcasts a DHCP Request naming the offer it chose, and that server replies with an ACK. This walkthrough assumes the rogue offer was chosen; a real client might pick the hostel one.\n\nNothing physical has changed. The laptop has simply installed the rogue IP address, subnet mask, default gateway and possibly DNS server.',
+ packet:{h:'DHCP Request and ACK',rows:[['Client sends','DHCP Request (broadcast)'],['Rogue replies','DHCP ACK'],['Option 1','Mask 255.255.255.0 (example)'],['Option 3','Router 192.168.0.1'],['Option 6','DNS, e.g. 192.168.0.1'],['Option 54','Rogue server identifier']]},
+ client:{h:'Wrong settings installed',rows:[['IPv4 address','192.168.0.105'],['Subnet mask','255.255.255.0'],['Default gateway','192.168.0.1'],['DHCP server','Rogue router'],['DNS server','Possibly 192.168.0.1']]},
+ concept:{h:'How does a router leak DHCP?',body:'The rogue router is wired LAN-to-wall-jack. That puts its LAN-side DHCP server on the hostel network, so it answers even though its WAN port is empty.\n\nHad the wall socket gone into its WAN port with normal routing on, its DHCP server would stay on its own LAN and not leak. Access-point or bridge modes, or LAN-to-LAN wiring, expose DHCP if the server stays enabled. The empty WAN explains why there\'s no Internet; the LAN connection explains the leak.'}},
+
+{t:'Traffic follows the wrong gateway',ch:1,layers:[3,2],noUp:true,
+ lead:'Your laptop now sends everything for the Internet to the rogue router, which has nowhere to send it.',
+ r101:['192.168.0.105','bad','Gateway: rogue'],r102:R102.risk,on:['room102','core'],bad:['room101','rogue'],
+ routes:[['room101','in','you','ARP',0,'arpQ1'],['room102','out','you','Copy',150,'arpQ1'],['rogue','out','you','ARP',150,'arpQ1'],['core','out','you','Copy',150,'arpQ1'],['rogue','in','rogue','ARP reply',2200,'arpR1'],['room101','out','rogue','ARP reply',2500,'arpR1'],['room101','in','you','Ping 1.1.1.1',4500,'ping1'],['rogue','out','you','Ping 1.1.1.1',4800,'ping1']],
+ beats:[['Your laptop asks the whole network: who has 192.168.0.1?',0,'l'],['The rogue router replies with its MAC address.',4,'r','bad'],['Your laptop sends its ping for 1.1.1.1 to that MAC.',6,'l'],['Dead end: the rogue router has no WAN cable, so the ping goes nowhere.','end','r','bad']],
+ story:'With a /24 mask, 1.1.1.1 is outside 192.168.0.0/24, so the laptop sends it to its default gateway, 192.168.0.1.\n\nFirst it broadcasts an ARP request: who has 192.168.0.1? The rogue router replies with its MAC address. The laptop then puts the ping in a frame addressed to that MAC.\n\nThe frame reaches the rogue router, but its WAN port is empty. There is no cable to carry the packet on to campus or the Internet. Compare the hostel router, whose WAN cable is live.',
+ packet:{h:'Ethernet and IP destinations differ',rows:[['ARP request','Who has 192.168.0.1?'],['ARP reply','192.168.0.1 is at [rogue MAC]'],['Ethernet destination','Rogue router MAC'],['IP source','192.168.0.105'],['IP destination','1.1.1.1'],['Next hop','192.168.0.1']]},
+ client:{h:'Wrong default route in use',rows:[['Client IP','192.168.0.105/24'],['Default route','via 192.168.0.1'],['ARP entry','Rogue gateway MAC'],['Internet path','Laptop → switch → rogue router'],['Result','Fails: rogue has no upstream']]},
+ concept:{h:'DNS and routing fail separately',body:'Even if DNS works, packets fail when the gateway can\'t forward them. And if the rogue router advertises itself as DNS and can\'t forward queries, names won\'t resolve either.\n\nA failed ping to a hostname doesn\'t tell you which part broke. Test the route, the gateway and DNS separately.'},
+ quiz:{q:'Why does the ping fail?',o:[
+  ['The switch blocks it',false,'The switch forwards it fine, to the MAC the laptop asked for: the rogue router.'],
+  ['The rogue router has no way out',true,'Right. It receives the ping on its LAN side, but its WAN port is empty.'],
+  ['1.1.1.1 is down',false,'The packet never gets near 1.1.1.1. It stops at the first hop.']]}},
+
+{t:'A static IP bypasses DHCP',ch:2,layers:[3],
+ lead:'You type in a valid hostel address by hand. The laptop stops listening to any DHCP server.',
+ r101:['10.20.30.50','good','Static IP, by hand'],r102:R102.risk,on:['room102','rogue'],good:['room101','core'],
+ routes:[['room101','in','you','ARP',0,'arpQ2'],['room102','out','you','Copy',2100,'arpQ2'],['rogue','out','you','Copy',2100,'arpQ2'],['core','out','you','ARP',2100,'arpQ2']],
+ beats:[['With 10.20.30.50 set by hand, your laptop asks: who has 10.20.30.1?',0,'l','good'],['The switch floods the question to every other port.',1,'l'],['Only the hostel router owns that address, so only it will answer.','end','r','good']],
+ story:'You set an example address of 10.20.30.50/24, gateway 10.20.30.1 and the hostel\'s DNS servers by hand. The laptop stops using DHCP on that interface.\n\nWith a /24 mask, 10.20.30.1 is on the local subnet, so the laptop broadcasts an ARP request for it. This works only if the mask is right, the address is unused and the gateway is on the same VLAN.',
+ packet:{h:'Static settings and ARP',rows:[['DHCP','Bypassed on this interface'],['Client IP','10.20.30.50 (example)'],['Subnet mask','255.255.255.0 (assumed)'],['ARP request','Who has 10.20.30.1?'],['ARP sender','10.20.30.50'],['Physical path','Room 101 → P01 → switch → P04']]},
+ client:{h:'Manual settings applied',rows:[['IPv4 address','10.20.30.50 (example)'],['Subnet mask','255.255.255.0 (assumed)'],['Default gateway','10.20.30.1'],['DNS','Verified hostel DNS'],['Address source','Manual, not DHCP']]},
+ concept:{h:'Why the rogue offer is ignored now',body:'A statically configured interface never sends a Discover, so it never accepts a rogue lease. The rogue server itself keeps running.\n\nThe laptop still shares the same switch. With the right on-link subnet, it ARPs straight for 10.20.30.1.'}},
+
+{t:'The real gateway answers',ch:2,layers:[3,2],
+ lead:'The hostel router replies, and the ping finally leaves the building through its WAN cable.',
+ r101:['10.20.30.50','good','Online via .55.1'],r102:R102.risk,good:['room101','core'],bad:['rogue'],
+ routes:[['core','in','college','ARP reply',0,'arpR2'],['room101','out','college','ARP reply',1800,'arpR2'],['room101','in','you','Ping 1.1.1.1',3600,'ping2'],['core','out','you','Ping 1.1.1.1',5400,'ping2'],['internet','up','you','Ping 1.1.1.1',7200,'ping2wan']],
+ beats:[['The hostel router replies with its MAC address.',0,'r','good'],['Your laptop sends its ping for 1.1.1.1 to that MAC.',2,'l'],['The router forwards it out its WAN cable to campus.',4,'r','good'],['Room 101 is online. But Room 102 still uses DHCP and is still at risk.','end','l','bad']],
+ story:'The hostel router replies with its LAN MAC address and the laptop caches it. For 1.1.1.1 the laptop builds a frame addressed to that MAC; inside, the IP destination is still 1.1.1.1.\n\nThe frame reaches the hostel router through P04. The router forwards it out its WAN cable to campus. That is the difference from the rogue router: this gateway has an upstream path.',
+ packet:{h:'A correctly routed packet',rows:[['Ethernet destination','Hostel router MAC'],['IP source','10.20.30.50 (example)'],['IP destination','1.1.1.1'],['Next hop','10.20.30.1'],['ARP cache','10.20.30.1 → router MAC']]},
+ client:{h:'This laptop has recovered',rows:[['Client IP','10.20.30.50 (example)'],['Gateway','10.20.30.1'],['ARP entry','Hostel router MAC'],['DHCP','Still bypassed here'],['Other rooms','Still at risk']]},
+ concept:{h:'A workaround, not a fix',body:'A static IP changes only this laptop. The rogue router is still plugged in and still answers every other room that uses DHCP.\n\nDon\'t just pick 10.20.30.50. The gateway address doesn\'t tell you the mask or which addresses are free. Ask the administrator for a verified, unused address.'},
+ quiz:{q:'Room 101 works again. Is the network fixed?',o:[
+  ['Yes, the static IP disabled the rogue server',false,'A static IP only stops this laptop from asking. The rogue server keeps answering everyone else.'],
+  ['No, other rooms can still get rogue leases',true,'Right. This is a workaround for one laptop. The real fix happens at the switch.']]}},
+
+{t:'Capture evidence',ch:3,layers:[2,3],
+ lead:'To get the rogue removed, first prove which device it is. An affected laptop has the evidence.',
+ r101:['192.168.0.105','bad','Affected laptop'],r102:R102.risk,on:['room101'],bad:['rogue'],
+ routes:[['rogue','in','rogue','Rogue offer',0,'offerB'],['room101','out','rogue','Rogue offer',1800,'offerB']],
+ beats:[['On an affected laptop, capture a fresh rogue offer.',0,'r','bad'],['Record option 54, option 3 and the Ethernet source MAC.',1,'l'],['The exact commands are under More detail → Packet.','end','l']],
+ story:'On Linux, check the address, routes and neighbour table, then capture a fresh DHCP exchange after renewing the lease. On Windows, run ipconfig /all and note DHCP Server, Default Gateway and Physical Address. In Wireshark, filter on bootp (or dhcp in newer versions).\n\nIn the offer, note option 54 (server identifier), option 3 (router), the offered address and the Ethernet source MAC. The MAC identifies a network interface, not a person.',
+ packet:{h:'Commands to run',code:"Linux:\n  ip addr\n  ip route\n  ip neigh\n  sudo tcpdump -eni <interface> -vv 'udp port 67 or udp port 68'\n\nWindows (PowerShell or CMD):\n  ipconfig /all\n  arp -a\n\nWireshark display filter:\n  bootp        (newer versions: dhcp)\n\nInspect: option 54, option 3, offered IP, Ethernet source MAC."},
+ client:{h:'Fields to record',rows:[['IPv4 address','Unexpected 192.168.0.x?'],['Default gateway','Unexpected 192.168.0.1?'],['DHCP server','Unexpected identifier?'],['Ethernet source MAC','From the DHCP offer'],['Time and room','For the administrator']]},
+ concept:{h:'Why the server identifier matters',body:'Option 54 tells the client which DHCP server made the offer. The Ethernet source MAC tells you which local interface sent the frame. Compare all offers if more than one server answers.\n\nA MAC address alone doesn\'t identify a person or room. It is evidence to match against the switch\'s MAC address table.'}},
+
+{t:'Trace the MAC to a switch port',ch:3,layers:[2,1],
+ lead:'The administrator follows the MAC address back through the switch to a physical wall jack.',
+ r101:['192.168.0.105','bad','Affected laptop'],r102:R102.risk,bad:['rogue'],
+ routes:[['rogue','in','rogue','Source MAC',0,'offerB']],
+ beats:[['The switch\'s MAC table shows where it learned the rogue\'s MAC.',0,'r','bad'],['Switch P03 → patch panel 03 → Room 103 wall jack. Found it.','end','r','bad']],
+ story:'Give the rogue offer\'s source MAC to the network administrator. A managed switch shows the port where it learned that MAC. The patch panel schedule then maps that port to a wall jack and room.\n\nExample: aa:bb:cc:11:22:33 → Gi0/18 → panel port 03 → Block B, Room 103. Names and port numbers are examples.',
+ packet:{h:'Evidence chain',code:"Rogue DHCP offer, Ethernet source MAC:\n  aa:bb:cc:11:22:33 (example)\n\nManaged switch MAC table:\n  aa:bb:cc:11:22:33  ->  Gi0/18\n\nPatch panel schedule:\n  Gi0/18 -> panel port 03\n  Panel port 03 -> Room 103 wall jack\n\nThe mapping is illustrative; use the real switch output and port schedule."},
+ client:{h:'What to record',rows:[['Server identifier','From option 54'],['Source MAC','From the offer frame'],['Switch interface','From the MAC table'],['Patch panel port','From the port schedule'],['Room','Confirmed by the administrator']]},
+ concept:{h:'It may take more than one lookup',body:'With several switches, the MAC may first show up on an uplink or trunk, and the administrator follows it switch by switch. Unmanaged switches, wireless bridges or MAC moves make the trace harder.\n\nA managed switch and an accurate patch schedule make it quick.'}},
+
+{t:'DHCP snooping drops rogue offers',ch:4,layers:[2],blocked:true,
+ lead:'The switch trusts only the port toward the real DHCP server. Offers from room ports never get through.',
+ r101:['10.20.30.50','good','College DHCP lease'],r102:R102.safe,good:['room101','core'],bad:['rogue'],
+ routes:[['core','in','college','Offer A',0,'offerA'],['room101','out','college','Offer A',0,'offerA'],['rogue','in','rogue','Offer B',4200,'offerB']],
+ beats:[['P04 is trusted, so the hostel router\'s offer passes.',0,'r','good'],['Your laptop gets a real lease, no static IP needed.',1,'l','good'],['P03 is untrusted. The rogue offer heads for the switch…',2,'r','bad'],['…and is dropped at P03. No room ever sees it.','end','r','good']],
+ story:'DHCP snooping lets a managed switch tell trusted DHCP server paths from untrusted client ports. Server replies from the trusted port pass; server replies from room ports are dropped.\n\nThe rogue offer now stops at the switch, so no student needs a static IP.',
+ packet:{h:'Trusted and untrusted ports',rows:[['Trusted','P04, toward the real DHCP server'],['Untrusted','All room ports'],['Rogue offer on P03','Dropped'],['Offer on trusted port','Allowed'],['Related controls','VLANs, port isolation, access-port policy']]},
+ client:{h:'What students see',rows:[['Room DHCP','Gets the hostel lease'],['Rogue DHCP','Can\'t reach clients'],['Static IP','No longer needed'],['Other rooms','Protected if configured correctly']]},
+ concept:{h:'Configure it with the administrator',body:'The trusted port must match the real path to the legitimate DHCP server. Don\'t trust every uplink or any room port; a wrong design can block real DHCP.\n\nOther controls include VLAN segmentation, port isolation or private VLANs, access-port policy and accurate room-to-port records. Snooping protects the whole network; a static IP protects one laptop.'},
+ quiz:{q:'With DHCP snooping on, which port should be trusted?',o:[
+  ['P03, Room 103',false,'That is the rogue router\'s port. Room ports stay untrusted.'],
+  ['P04, toward the real DHCP server',true,'Right. Only the path to the legitimate DHCP server is trusted.'],
+  ['All of them',false,'Trusting every port switches the protection off in practice. Rogue offers would pass again.']]}},
+
+{t:'Recap: workaround or fix?',ch:5,layers:[1,2,3],recap:true,
+ lead:'Three things to remember from this incident.',
+ r101:['10.20.30.50','good','College DHCP lease'],r102:R102.safe,good:['room101','room102','core'],bad:['rogue'],routes:[],
+ beats:[['A static IP is a workaround. It protects one laptop; the rogue keeps answering everyone else.',null,'l'],['DHCP snooping is the fix. The switch drops rogue offers, so every room is protected.',null,'r','good'],['To find a rogue: option 54 and source MAC → switch MAC table → patch panel schedule.',null,'r','bad']],
+ cap:['The fix belongs in the switch, not in each laptop.','r','good'],
+ story:'Layer 1, physical: room cable, wall jack, patch panel, patch lead and switch port. The moving dots traced this route.\n\nLayer 2, Ethernet and VLAN: the switch learns MAC addresses and floods broadcasts within the VLAN. A rogue DHCP server must be inside that broadcast domain to be heard.\n\nLayer 3, IP: the laptop picks a default gateway from its IP settings. A static IP changes the laptop\'s route choice, not the cable or the rogue server.\n\nThe topology is illustrative: it assumes each room has its own run to one patch panel and access switch. Real hostels may have intermediate switches, several VLANs or a different layout. All addresses and the /24 mask are examples; the gateway 10.20.30.1 alone does not tell you the real subnet mask, DHCP pool, DNS servers or a free static address.',
+ packet:{h:'Workaround vs fix',rows:[['Static IP protects','One laptop'],['Snooping protects','Every room on the switch'],['Static IP: rogue','Still answering other rooms'],['Snooping: rogue','Offers dropped at P03'],['Static IP: done by','The student'],['Snooping: done by','The network administrator'],['Static IP needs','A verified, unused address'],['Snooping needs','A managed switch, correct trusted port']]},
+ client:{h:'End state',rows:[['Room 101','Hostel DHCP lease'],['Room 102','Hostel DHCP lease'],['Rogue router','Still plugged in until removed'],['Its offers','Dropped at the switch']]},
+ concept:{h:'Keep the three layers apart',body:'Most confusion about this incident comes from mixing the layers up. Ask which layer a symptom lives in before choosing a fix: a cable problem (layer 1), a broadcast-domain problem (layer 2) or an addressing and routing problem (layer 3).'}}
+];
+
+let cur=0,tab='story',auto=null,paused=false,speed=1,stageMs=3000,stageEnd=0,pending=[],packets=[],beatAt={};
+const answers={},timers=new Set(),speeds=[1,1.6,0.6],speedLabel={1:'1×',1.6:'1.6×',0.6:'0.6×'};
+
+function later(fn,ms){
+ const t={fn,left:Math.max(0,ms),at:0,id:null,dead:false};
+ t.arm=()=>{if(t.dead||paused||t.id!==null)return;t.at=performance.now();t.id=setTimeout(()=>{t.id=null;timers.delete(t);if(!t.dead)t.fn();},t.left);};
+ timers.add(t);t.arm();return t;
+}
+function cancel(t){if(!t)return;t.dead=true;if(t.id!==null)clearTimeout(t.id);timers.delete(t);}
+function pause(q){if(paused)return;paused=true;const now=performance.now();timers.forEach(t=>{if(t.id!==null){clearTimeout(t.id);t.id=null;t.left=Math.max(0,t.left-(now-t.at));}});if(!q)setPlay('resume');}
+function resume(q){if(!paused)return;paused=false;timers.forEach(t=>t.arm());if(!q)setPlay('pause');}
+function stopAuto(){if(auto){cancel(auto);auto=null;}if(paused){paused=false;timers.forEach(t=>t.arm());}setPlay('play');}
+function setPlay(m){const l=m==='play'?'Play all steps':m==='pause'?'Pause':'Resume';$('play').title=l;$('play').setAttribute('aria-label',l);$('playIcon').setAttribute('d',m==='pause'?'M3.5 2.5h3.2v11H3.5zM9.3 2.5h3.2v11H9.3z':'M4 2.5v11l9-5.5z');}
+function clearAll(){hoverHeld=false;pending.forEach(cancel);pending=[];packets.forEach(g=>{cancelAnimationFrame(g._raf);g.remove();});packets=[];}
+function setLed(n,bad){const l=$('led'+n);if(!l)return;l.classList.remove('on','bad');l.classList.add(bad?'bad':'on');}
+
+function caption(text,num,side,tone,r){
+ const fo=$('capFO'),c=$('cap');
+ if(!text){c.classList.add('fade');return;}
+ const[x,y]=CAP[side||'l'];fo.setAttribute('x',x);fo.setAttribute('y',y);
+ $('capN').textContent=num;$('capN').hidden=!num;$('capT').textContent=text;
+ c.className='cap '+(tone||'');
+ const btn=$('capBtn');
+ if(r&&r[5]){btn.hidden=false;btn.onclick=()=>inspect(r[5],ctxOf(r[0],r[1],r[3]));}else btn.hidden=true;
+}
+function beat(i){
+ const s=S[cur],b=s.beats[i];if(!b)return;
+ [...$('beats').children].forEach((li,j)=>{li.classList.toggle('now',j===i);li.classList.toggle('done',j<i);});
+ const r=s.routes[typeof b[1]==='number'?b[1]:s.routes.length-1];
+ caption(b[0],i+1,b[2],b[3],r);
+}
+function finish(s){
+ const last=s.beats.findIndex(b=>b[1]==='end');
+ if(last>=0)beat(last);else [...$('beats').children].forEach(li=>{li.classList.remove('now');li.classList.add('done');});
+ if(s.quiz){
+  $('beats').hidden=true;
+  const a=$('again');a.hidden=false;a.textContent=`✓ Watched all ${s.beats.length} beats. Show them`;
+  $('check').hidden=false;
+  const pb=$('pbody');if(pb.scrollHeight>pb.clientHeight+2)pb.scrollTo({top:$('check').offsetTop-$('again').offsetHeight-24,behavior:'smooth'});
+ }
+}
+function showBeats(){$('beats').hidden=false;$('again').hidden=true;}
+
+function route(ep,dir){
+ if(ep==='internet')return[{path:upPath}];
+ const main=dir==='in'?[{path:wires[ep]},{path:leads[ep]}]:[{path:leads[ep],rev:true},{path:wires[ep],rev:true}];
+ const rl=roomLead[ep];if(!rl)return main;
+ return dir==='in'?[{path:rl},...main]:[...main,{path:rl,rev:true}];
+}
+const ease=k=>k<.5?2*k*k:1-((-2*k+2)**2)/2;
+function follow(x){
+ const cv=$('canvas');if(cv.scrollWidth<=cv.clientWidth+4)return;
+ const px=(x+45)*$('net').clientWidth/1180;
+ if(px<cv.scrollLeft+60||px>cv.scrollLeft+cv.clientWidth-60)cv.scrollLeft=px-cv.clientWidth/2;
+}
+function packet(parts,fill,label,delay,dur,meta,onStart,onEnd){
+ pending.push(later(()=>{
+  onStart();
+  const mk=n=>document.createElementNS(NS,n);
+  const g=mk('g'),ring=mk('circle'),hit=mk('circle'),c=mk('circle'),ic=mk('path'),t=mk('text'),tip=mk('title');
+  g.setAttribute('class','pkg');
+  ring.setAttribute('r','15');ring.setAttribute('class','pk-ring');ring.style.stroke=fill;
+  hit.setAttribute('r','32');hit.setAttribute('class','pk-hit');
+  c.setAttribute('r','15');c.setAttribute('class','pk');c.style.fill=fill;
+  ic.setAttribute('d','M-6.6-1.8a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0-9.2 0M1.4 1.6l4.6 4.6');ic.setAttribute('class','pk-ic');
+  t.setAttribute('class','pk-label');t.textContent=label;tip.textContent='Click to inspect '+label;
+  g.append(ring,hit,c,ic,t,tip);
+  g.addEventListener('click',()=>inspect(meta.pk,meta.ctx));
+  g.addEventListener('pointerenter',()=>{t.textContent='Click to inspect';if(!paused){pause(true);hoverHeld=true;}});
+  g.addEventListener('pointerleave',()=>{t.textContent=label;if(hoverHeld){hoverHeld=false;resume(true);}});
+  $('packets').append(g);packets.push(g);
+  const base=$('packets').getCTM().inverse();
+  const segs=parts.map(x=>({p:x.path,rev:!!x.rev,len:x.path.getTotalLength(),m:base.multiply(x.path.getCTM())}));
+  const total=segs.reduce((a,b)=>a+b.len,0);
+  let el=0,last=null;
+  const step=now=>{
+   if(last===null)last=now;if(!paused)el+=now-last;last=now;
+   const k=Math.min(1,el/dur);let d=ease(k)*total,i=0;
+   while(i<segs.length-1&&d>segs[i].len){d-=segs[i].len;i++;}
+   const s=segs[i],raw=s.p.getPointAtLength(s.rev?s.len-Math.min(d,s.len):Math.min(d,s.len));
+   const pt=new DOMPoint(raw.x,raw.y).matrixTransform(s.m);
+   g.setAttribute('transform',`translate(${pt.x} ${pt.y})`);
+   const right=pt.x>760;t.setAttribute('text-anchor',right?'end':'start');t.setAttribute('x',right?-22:22);t.setAttribute('y',-18);
+   follow(pt.x);
+   if(k<1)g._raf=requestAnimationFrame(step);else{g.remove();packets=packets.filter(x=>x!==g);onEnd();}
+  };
+  g._raf=requestAnimationFrame(step);
+ },delay));
+}
+function play(s){
+ const dur=4200/speed,gap=320/speed;
+ let sw=0,maxEnd=0;const ready={},plans=[];
+ s.routes.forEach(([ep,dir,col,label,req=0,pk],ri)=>{
+  const dep=dir==='in'?(ready[ep]||0)+gap:dir==='out'?sw+gap:(ready.core||0)+gap;
+  const start=Math.max(req*2.2/speed,dep),end=start+dur;
+  plans.push({ep,dir,col,label,start,ri,pk});
+  if(dir==='in')sw=end;else ready[ep]=end;
+  maxEnd=Math.max(maxEnd,end);
+ });
+ plans.forEach(p=>{
+  const n=portOf[p.ep],bad=p.col==='rogue',drop=s.blocked&&p.ep==='rogue'&&p.dir==='in';
+  packet(route(p.ep,p.dir),fillOf[p.col],p.label,p.start,dur,{pk:p.pk,ctx:ctxOf(p.ep,p.dir,p.label)},()=>{
+   if(beatAt[p.ri]!==undefined)beat(beatAt[p.ri]);
+   if(p.dir==='out')setLed(n,bad);
+  },()=>{
+   if(p.dir==='up')$('node-internet').classList.add('good');
+   else if(p.dir==='in'){setLed(n,bad);if(drop)$('block').removeAttribute('hidden');}
+  });
+ });
+ if(!maxEnd){finish(s);return 4000/speed;}
+ pending.push(later(()=>finish(s),maxEnd+150/speed));
+ return maxEnd+(s.quiz?3600:2600)/speed;
+}
+
+/* ---------- Packet inspector: real field layouts, built byte by byte ---------- */
+const MAC={laptop:'3c:22:fb:9a:4e:21',router:'00:1a:2b:3c:4d:5e',routerWan:'00:1a:2b:3c:4d:5f',rogue:'aa:bb:cc:11:22:33',bc:'ff:ff:ff:ff:ff:ff',zero:'00:00:00:00:00:00',campus:'00:00:5e:00:01:01'};
+const hx=(n,w)=>'0x'+n.toString(16).padStart(w,'0');
+const macB=m=>m.split(':').map(x=>parseInt(x,16));
+const ipB=a=>a.split('.').map(Number);
+const u16=n=>[n>>8&255,n&255];
+const u32=n=>[n>>>24&255,n>>>16&255,n>>>8&255,n&255];
+const le32=n=>[n&255,n>>>8&255,n>>>16&255,n>>>24&255];
+const F=(n,v,b,note)=>({n,v,b,note});
+const flat=fs=>fs.flatMap(f=>f.b);
+function csum(a){let s=0;for(let i=0;i<a.length;i+=2)s+=(a[i]<<8)+(a[i+1]||0);while(s>>>16)s=(s&0xffff)+(s>>>16);return(~s)&0xffff;}
+const hms=x=>x%3600===0?`${x/3600} h`:`${x/60} min`;
+const PRLN={1:'Subnet mask',28:'Broadcast address',2:'Time offset',3:'Router',15:'Domain name',6:'DNS server',119:'Domain search',12:'Host name',44:'NetBIOS name server',47:'NetBIOS scope',26:'Interface MTU',121:'Classless static route',42:'NTP servers'};
+const PRL=[1,28,2,3,15,6,119,12,44,47,26,121,42];
+const DT={1:'Discover',2:'Offer',3:'Request',5:'ACK'};
+const O={
+ type:t=>F('Option 53 · Message type',`${DT[t]} (${t})`,[53,1,t],'Which of the four DORA messages this is: Discover, Offer, Request or ACK.'),
+ server:(a,note)=>F('Option 54 · Server identifier',a,[54,4,...ipB(a)],note),
+ want:a=>F('Option 50 · Requested IP address',a,[50,4,...ipB(a)]),
+ lease:x=>F('Option 51 · Lease time',`${x} s (${hms(x)})`,[51,4,...u32(x)]),
+ t1:x=>F('Option 58 · Renewal time (T1)',`${x} s (${hms(x)})`,[58,4,...u32(x)]),
+ t2:x=>F('Option 59 · Rebinding time (T2)',`${x} s (${hms(x)})`,[59,4,...u32(x)]),
+ mask:a=>F('Option 1 · Subnet mask',a,[1,4,...ipB(a)]),
+ bcast:a=>F('Option 28 · Broadcast address',a,[28,4,...ipB(a)]),
+ router:(a,note)=>F('Option 3 · Router (gateway)',a,[3,4,...ipB(a)],note),
+ dns:(a,note)=>F('Option 6 · DNS server',a,[6,4,...ipB(a)],note),
+ host:h=>F('Option 12 · Host name',h,[12,h.length,...[...h].map(c=>c.charCodeAt(0))]),
+ prl:()=>F('Option 55 · Parameter request list',PRL.map(x=>PRLN[x]).join(', '),[55,PRL.length,...PRL],'The settings the laptop asks any server to supply.')
+};
+const L=(k,name,sum,fields)=>({k,name,sum,fields});
+function ethL(dst,src,type,nd,ns){return L('l2','Layer 2 · Ethernet II',`${src} → ${dst===MAC.bc?'broadcast':dst}`,[
+ F('Destination MAC',dst===MAC.bc?dst+' (broadcast)':dst,macB(dst),nd),
+ F('Source MAC',src,macB(src),ns),
+ F('EtherType',type===0x0800?'IPv4 (0x0800)':'ARP (0x0806)',u16(type),'Tells the receiver which protocol is packed inside.')]);}
+function ipL(o,pay){
+ const total=20+pay.length,fl=o.df?0x4000:0;
+ const c=csum([0x45,0,...u16(total),...u16(o.id),...u16(fl),o.ttl,o.proto,0,0,...ipB(o.src),...ipB(o.dst)]);
+ return L('l3','Layer 3 · IPv4',`${o.src} → ${o.dst}`,[
+  F('Version · header length','4 · 20 bytes',[0x45]),
+  F('DSCP · ECN','0x00 (best effort)',[0]),
+  F('Total length',`${total} bytes`,u16(total)),
+  F('Identification',`${hx(o.id,4)} (${o.id})`,u16(o.id)),
+  F('Flags · fragment offset',fl?"0x4000 · Don't fragment":'0x0000 · none',u16(fl)),
+  F('Time to live',String(o.ttl),[o.ttl],o.nttl),
+  F('Protocol',o.proto===17?'UDP (17)':'ICMP (1)',[o.proto]),
+  F('Header checksum',`${hx(c,4)} · verified`,u16(c)),
+  F('Source IP',o.src,ipB(o.src),o.nsrc),
+  F('Destination IP',o.dst,ipB(o.dst),o.ndst)]);
+}
+function udpL(src,dst,sp,dp,pay){
+ const len=8+pay.length,c=csum([...ipB(src),...ipB(dst),0,17,...u16(len),...u16(sp),...u16(dp),...u16(len),0,0,...pay])||0xffff;
+ const nm=p=>p===67?'DHCP server':'DHCP client';
+ return L('l4','Layer 4 · UDP',`port ${sp} → ${dp}`,[
+  F('Source port',`${sp} (${nm(sp)})`,u16(sp)),
+  F('Destination port',`${dp} (${nm(dp)})`,u16(dp),dp===67?'Port 67 is where every DHCP server listens, real or rogue.':null),
+  F('Length',`${len} bytes`,u16(len)),F('Checksum',`${hx(c,4)} · verified`,u16(c))]);
+}
+function dhcpL(d){
+ const f=[
+  F('Op',d.op===1?'Boot request (1)':'Boot reply (2)',[d.op]),
+  F('Hardware type','Ethernet (1)',[1]),F('Hardware address length','6',[6]),F('Hops','0',[0]),
+  F('Transaction ID',hx(d.xid,8),u32(d.xid),'Picked at random by the laptop. Every message in this exchange repeats it, so replies can be matched to the request.'),
+  F('Seconds elapsed','0',[0,0]),
+  F('Flags','0x0000 (unicast replies OK)',[0,0],d.op===1?'Unicast: servers may reply straight to the laptop\'s MAC, which is why offers here reach only Room 101.':null),
+  F('Client IP (ciaddr)','0.0.0.0',[0,0,0,0]),
+  F('Your IP (yiaddr)',d.yi||'0.0.0.0',ipB(d.yi||'0.0.0.0'),d.nyi),
+  F('Next server IP (siaddr)','0.0.0.0',[0,0,0,0]),
+  F('Relay agent IP (giaddr)','0.0.0.0',[0,0,0,0]),
+  F('Client MAC (chaddr)',MAC.laptop,macB(MAC.laptop)),
+  F('Client MAC padding','10 zero bytes',Array(10).fill(0)),
+  F('Server host name','not given (64 zero bytes)',Array(64).fill(0)),
+  F('Boot file name','not given (128 zero bytes)',Array(128).fill(0)),
+  F('Magic cookie','63 82 53 63 (DHCP)',[0x63,0x82,0x53,0x63],'Marks where the DHCP options start. Without it this would be plain BOOTP, DHCP\'s 1985 ancestor.'),
+  ...d.opts,F('Option 255 · End','end of options',[255])];
+ const n=flat(f).length;if(n<300)f.push(F('Padding',`${300-n} zero bytes (pads the message to 300 bytes)`,Array(300-n).fill(0)));
+ return L('l7','Layer 7 · DHCP',DT[d.opts[0].b[2]]+(d.yi?` · ${d.yi}`:''),f);
+}
+function arpL(op,sha,spa,tha,tpa,note){
+ return L('l3','ARP · finds the MAC for an IP',op===1?`Who has ${tpa}? Tell ${spa}`:`${spa} is at ${sha}`,[
+  F('Hardware type','Ethernet (1)',[0,1]),F('Protocol type','IPv4 (0x0800)',[8,0]),F('Hardware size','6',[6]),F('Protocol size','4',[4]),
+  F('Opcode',op===1?'request (1)':'reply (2)',[0,op],note),
+  F('Sender MAC',sha,macB(sha)),F('Sender IP',spa,ipB(spa)),
+  F('Target MAC',tha===MAC.zero?tha+' (unknown: this is the question)':tha,macB(tha)),F('Target IP',tpa,ipB(tpa))]);
+}
+const TS=[...le32(1797192847),0,0,0,0,...le32(412233),0,0,0,0];
+function icmpL(id,seq){
+ const data=Array.from({length:40},(_,i)=>0x10+i),c=csum([8,0,0,0,...u16(id),...u16(seq),...TS,...data]);
+ return L('l4','ICMP · echo request (ping)',`id ${hx(id,4)}, seq ${seq}`,[
+  F('Type','8 (echo request)',[8],'A ping. The target should answer with type 0, echo reply.'),F('Code','0',[0]),
+  F('Checksum',`${hx(c,4)} · verified`,u16(c)),F('Identifier',`${hx(id,4)} (${id})`,u16(id)),F('Sequence number',String(seq),u16(seq)),
+  F('Timestamp','16 bytes: when ping sent it',TS),F('Data','40 bytes: 10 11 12 … 37 (Linux ping filler)',data)]);
+}
+function frame(title,from,to,l2,inner){
+ const layers=[l2,...inner],bytes=layers.flatMap(l=>flat(l.fields)),n=bytes.length;
+ const l1=L('l1','Layer 1 · Physical',`${n} bytes captured, sent as electrical signals`,[
+  F('Frame size',`${n} bytes (${n*8} bits)`,[]),
+  F('Medium','Cat6 copper, 1 Gbit/s Ethernet (sample)',[]),
+  F('Also on the wire',`An 8-byte preamble and start delimiter before the frame and a 4-byte FCS checksum after it${n<60?`; this short frame is also padded to 60 bytes`:''}.`,[],'Network cards add and strip these, so capture tools such as Wireshark never show them.')]);
+ return{title,from,to,layers:[l1,...layers],bytes};
+}
+function dhcpFrame(title,from,to,o){
+ const app=dhcpL(o.d),ab=flat(app.fields),u=udpL(o.src,o.dst,o.sp,o.dp,ab),ub=flat(u.fields);
+ const ip=ipL({src:o.src,dst:o.dst,proto:17,ttl:64,id:o.id,nsrc:o.nsrc,ndst:o.ndst},[...ub,...ab]);
+ return frame(title,from,to,ethL(o.edst,o.esrc,0x0800,o.nedst,o.nesrc),[ip,u,app]);
+}
+function pingFrame(title,from,to,o){
+ const ic=icmpL(0x1c2b,1),ib=flat(ic.fields);
+ const ip=ipL({src:o.src,dst:'1.1.1.1',proto:1,ttl:o.ttl,id:0x8d4e,df:true,nttl:o.nttl,nsrc:o.nsrc,ndst:'The IP destination stays 1.1.1.1 the whole way. Only the Ethernet addresses change at each hop.'},ib);
+ return frame(title,from,to,ethL(o.edst,o.esrc,0x0800,o.nedst,o.nesrc),[ip,ic]);
+}
+const XID=0x3903f326;
+const PK={
+ discover:()=>dhcpFrame('DHCP Discover','Room 101 laptop','everyone (broadcast)',{esrc:MAC.laptop,edst:MAC.bc,nedst:'Broadcast: the switch floods it to every port in the VLAN, so the rogue router hears it too.',src:'0.0.0.0',dst:'255.255.255.255',nsrc:'The laptop has no address yet, so it sends from 0.0.0.0.',ndst:'Limited broadcast: "anyone on this network".',sp:68,dp:67,id:0,d:{op:1,xid:XID,opts:[O.type(1),O.host('room101-laptop'),O.prl()]}}),
+ offerA:()=>dhcpFrame('DHCP Offer A','hostel router','Room 101 laptop',{esrc:MAC.router,edst:MAC.laptop,nesrc:'The hostel router\'s LAN MAC. The switch learned it on P04.',src:'10.20.30.1',dst:'10.20.30.50',sp:67,dp:68,id:0x1f2a,d:{op:2,xid:XID,yi:'10.20.30.50',nyi:'The address on offer.',opts:[O.type(2),O.server('10.20.30.1','The legitimate server: the hostel router.'),O.lease(86400),O.t1(43200),O.t2(75600),O.mask('255.255.255.0'),O.bcast('10.20.30.255'),O.router('10.20.30.1','The real gateway, with a WAN cable to campus.'),O.dns('10.20.30.1')]}}),
+ offerB:()=>dhcpFrame('DHCP Offer B (rogue)','rogue router, Room 103','Room 101 laptop',{esrc:MAC.rogue,edst:MAC.laptop,nesrc:'Evidence: the rogue router\'s MAC. The switch\'s MAC table maps it to P03, and the patch schedule maps P03 to Room 103.',src:'192.168.0.1',dst:'192.168.0.105',nsrc:'A home-router address that doesn\'t belong on the hostel network.',sp:67,dp:68,id:0x4b11,d:{op:2,xid:XID,yi:'192.168.0.105',nyi:'The rogue address on offer.',opts:[O.type(2),O.server('192.168.0.1','Evidence: a second DHCP server that should not exist. Record this.'),O.lease(7200),O.t1(3600),O.t2(6300),O.mask('255.255.255.0'),O.bcast('192.168.0.255'),O.router('192.168.0.1','The rogue router names itself as gateway, but its WAN port is empty.'),O.dns('192.168.0.1','Name lookups would go to the rogue router too.')]}}),
+ request:()=>dhcpFrame('DHCP Request','Room 101 laptop','everyone (broadcast)',{esrc:MAC.laptop,edst:MAC.bc,nedst:'Still broadcast, so every server learns which offer was chosen.',src:'0.0.0.0',dst:'255.255.255.255',sp:68,dp:67,id:0,d:{op:1,xid:XID,opts:[O.type(3),O.server('192.168.0.1','Names the chosen server: the rogue router. The hostel router sees this and withdraws its offer.'),O.want('192.168.0.105'),O.host('room101-laptop'),O.prl()]}}),
+ ackB:()=>dhcpFrame('DHCP ACK (rogue)','rogue router, Room 103','Room 101 laptop',{esrc:MAC.rogue,edst:MAC.laptop,src:'192.168.0.1',dst:'192.168.0.105',sp:67,dp:68,id:0x4b12,d:{op:2,xid:XID,yi:'192.168.0.105',nyi:'Confirmed. The laptop now configures this address.',opts:[O.type(5),O.server('192.168.0.1'),O.lease(7200),O.t1(3600),O.t2(6300),O.mask('255.255.255.0'),O.bcast('192.168.0.255'),O.router('192.168.0.1','From now on, all Internet traffic goes here.'),O.dns('192.168.0.1')]}}),
+ arpQ1:()=>frame('ARP request','Room 101 laptop','everyone (broadcast)',ethL(MAC.bc,MAC.laptop,0x0806,'Broadcast: the laptop doesn\'t know the gateway\'s MAC yet.'),[arpL(1,MAC.laptop,'192.168.0.105',MAC.zero,'192.168.0.1','"Who has 192.168.0.1?" The laptop needs the MAC of its (rogue) gateway.')]),
+ arpR1:()=>frame('ARP reply (rogue)','rogue router, Room 103','Room 101 laptop',ethL(MAC.laptop,MAC.rogue,0x0806),[arpL(2,MAC.rogue,'192.168.0.1',MAC.laptop,'192.168.0.105','"192.168.0.1 is at aa:bb:cc:11:22:33." The laptop caches this answer.')]),
+ ping1:()=>pingFrame('Ping to 1.1.1.1 (wrong gateway)','Room 101 laptop','rogue router (its gateway)',{esrc:MAC.laptop,edst:MAC.rogue,nedst:'Addressed to the rogue router\'s MAC, because that is the default gateway now.',src:'192.168.0.105',ttl:64}),
+ arpQ2:()=>frame('ARP request','Room 101 laptop','everyone (broadcast)',ethL(MAC.bc,MAC.laptop,0x0806),[arpL(1,MAC.laptop,'10.20.30.50',MAC.zero,'10.20.30.1','"Who has 10.20.30.1?" Asked from the static address.')]),
+ arpR2:()=>frame('ARP reply','hostel router','Room 101 laptop',ethL(MAC.laptop,MAC.router,0x0806),[arpL(2,MAC.router,'10.20.30.1',MAC.laptop,'10.20.30.50','The real gateway answers with its LAN MAC.')]),
+ ping2:()=>pingFrame('Ping to 1.1.1.1','Room 101 laptop','hostel router (its gateway)',{esrc:MAC.laptop,edst:MAC.router,nedst:'Addressed to the hostel router\'s MAC: the correct next hop.',src:'10.20.30.50',ttl:64,nttl:'Linux starts at 64. Each router on the way subtracts 1.'}),
+ ping2wan:()=>pingFrame('Ping to 1.1.1.1, after routing','hostel router WAN port','campus gateway',{esrc:MAC.routerWan,edst:MAC.campus,nesrc:'A new Ethernet header: the router rewrote both MACs for this next link.',nedst:'The campus gateway\'s MAC (a VRRP virtual MAC, common on campus networks).',src:'10.20.30.50',nsrc:'Unchanged here. If the hostel router used NAT, this would become its WAN address.',ttl:63,nttl:'63: the hostel router subtracted 1 when it routed the packet.'})
+};
+const pkCache={};const getPk=k=>pkCache[k]||(pkCache[k]=PK[k]());
+const whoCap={room101:'Room 101',room102:'Room 102',rogue:'Room 103 (rogue router)',core:'the hostel router'};
+function ctxOf(ep,dir,label){
+ if(dir==='up')return 'seen on the hostel router\'s WAN cable';
+ const n=portOf[ep];
+ return dir==='in'?`seen between ${whoCap[ep]} and switch port P0${n}`:`seen between switch port P0${n} and ${whoCap[ep]}`+(label==='Copy'?'. A flooded copy: byte-for-byte identical':'');
+}
+let hoverHeld=false,inspHeld=false,lastFocus=null,hexSpans=[];
+function hl(s,e,row,reveal){
+ document.querySelectorAll('#hex i.hl,.frow.hl').forEach(x=>x.classList.remove('hl'));
+ if(s===undefined)return;
+ for(let i=s;i<e;i++)hexSpans[i]?.classList.add('hl');
+ row.classList.add('hl');
+ if(reveal){const d=row.closest('details');if(!d.open)d.open=true;row.scrollIntoView({block:'nearest'});}
+}
+function inspect(key,ctx){
+ if(!key||!PK[key])return;
+ const p=getPk(key);
+ lastFocus=document.activeElement;
+ if(hoverHeld){hoverHeld=false;inspHeld=true;}else if(!paused){pause(true);inspHeld=true;}
+ $('inspTitle').textContent=p.title;
+ $('inspCtx').textContent=`${p.from} → ${p.to}, ${ctx}`;
+ $('enc').replaceChildren(...p.layers.slice(1).map(l=>{
+  const n=flat(l.fields).length,b=document.createElement('button');b.type='button';b.className=l.k+'b';b.style.flex=`${Math.max(n,34)} 1 0`;
+  const t=document.createElement('b');t.textContent=l.name.replace(/^Layer \d · /,'');const s=document.createElement('span');s.textContent=`${n} bytes`;b.append(t,s);
+  b.title=l.name;b.onclick=()=>{const d=[...$('tree').children].find(x=>x.dataset.lay===l.name);d.open=true;d.scrollIntoView({block:'nearest'});};
+  return b;}));
+ let off=0;const owner=[];
+ $('tree').replaceChildren(...p.layers.map((l,li)=>{
+  const d=document.createElement('details');d.className='lay '+l.k;d.dataset.lay=l.name;if(li===p.layers.length-1)d.open=true;
+  const sm=document.createElement('summary'),b=document.createElement('b'),sp=document.createElement('span');b.textContent=l.name;sp.textContent=l.sum;sm.append(b,sp);
+  const rows=document.createElement('div');rows.className='rows';
+  l.fields.forEach(f=>{
+   const r=document.createElement('div'),s0=off,e0=off+f.b.length;off=e0;r.className='frow';
+   const fn=document.createElement('span'),fv=document.createElement('span');fn.className='fn';fv.className='fv';fn.textContent=f.n;fv.textContent=f.v;r.append(fn,fv);
+   if(f.note){const nt=document.createElement('span');nt.className='fnote';nt.textContent=f.note;r.append(nt);}
+   if(e0>s0){for(let i=s0;i<e0;i++)owner[i]={r,k:l.k,s:s0,e:e0};r.onmouseenter=()=>hl(s0,e0,r);r.onmouseleave=()=>hl();}
+   rows.append(r);});
+  d.append(sm,rows);return d;}));
+ $('tree').scrollTop=0;
+ const hexEl=$('hex');hexEl.replaceChildren();hexSpans=[];
+ for(let row=0;row<p.bytes.length;row+=16){
+  const line=document.createElement('div'),o=document.createElement('span');o.className='o';o.textContent=row.toString(16).padStart(4,'0');line.append(o);
+  let asc='';
+  for(let i=row;i<row+16;i++){
+   if(i<p.bytes.length){const x=p.bytes[i],sp=document.createElement('i');sp.className=owner[i].k;sp.dataset.i=i;sp.textContent=x.toString(16).padStart(2,'0');hexSpans[i]=sp;line.append(sp,i%16===7?'  ':' ');asc+=x>31&&x<127?String.fromCharCode(x):'.';}
+   else line.append(i%16===7?'    ':'   ');
+  }
+  const a=document.createElement('span');a.className='a';a.textContent=asc;line.append(a);hexEl.append(line);
+ }
+ hexEl.onmouseover=e=>{const t=e.target.closest('i');if(!t)return;const m=owner[+t.dataset.i];hl(m.s,m.e,m.r,true);};
+ hexEl.onmouseleave=()=>hl();
+ $('insp').hidden=false;$('inspClose').focus();
+}
+function closeInsp(){
+ if($('insp').hidden)return;
+ $('insp').hidden=true;
+ if(inspHeld){inspHeld=false;resume(true);}
+ lastFocus?.focus?.();
+}
+
+function paras(el,text){el.replaceChildren(...text.split('\n\n').map(x=>{const p=document.createElement('p');p.textContent=x;return p;}));}
+function details(){
+ const s=S[cur],info=tab==='story'?{h:s.t,body:s.story}:tab==='packet'?s.packet:tab==='laptop'?s.client:s.concept,b=$('detBody');
+ $('detHead').textContent=info.h;b.replaceChildren();
+ if(info.rows){const dl=document.createElement('dl');dl.className='kv';info.rows.forEach(([k,v])=>{const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=k;dd.textContent=v;dl.append(dt,dd);});b.append(dl);}
+ else if(info.code){
+  const btn=document.createElement('button');btn.type='button';btn.className='btn copy';btn.textContent='Copy';
+  btn.onclick=async()=>{try{await navigator.clipboard.writeText(info.code);btn.textContent='Copied';}catch(e){btn.textContent='Select the text to copy';}setTimeout(()=>btn.textContent='Copy',1800);};
+  const pre=document.createElement('pre');pre.textContent=info.code;b.append(btn,pre);
+ }else paras(b,info.body);
+ if(tab==='packet'){
+  const seen=[];s.routes.forEach(r=>{if(r[5]&&!seen.some(x=>x[5]===r[5]))seen.push(r);});
+  if(seen.length){
+   const h=document.createElement('p');h.textContent='Open any packet from this step, layer by layer:';
+   const list=document.createElement('div');list.className='plist';
+   seen.forEach(r=>{const pk=getPk(r[5]),bt=document.createElement('button'),sp=document.createElement('span');bt.type='button';bt.textContent=pk.title;sp.textContent=`${pk.from} → ${pk.to}`;bt.append(sp);bt.onclick=()=>inspect(r[5],ctxOf(r[0],r[1],r[3]));list.append(bt);});
+   b.prepend(h,list);
+  }
+ }
+ document.querySelectorAll('[data-tab]').forEach(x=>x.setAttribute('aria-selected',String(x.dataset.tab===tab)));
+}
+function openSheet(){$('sheet').hidden=false;details();$('close').focus();}
+function closeSheet(){if($('sheet').hidden)return;$('sheet').hidden=true;$('more').focus();}
+function quiz(){
+ const s=S[cur],box=$('check');box.hidden=true;
+ if(!s.quiz)return;
+ $('checkQ').textContent=s.quiz.q;
+ const opts=$('checkOpts'),fb=$('checkFb');opts.replaceChildren();
+ const mark=()=>{
+  const a=answers[cur];[...opts.children].forEach((b,i)=>{b.classList.toggle('right',i===a&&s.quiz.o[i][1]);b.classList.toggle('wrong',i===a&&!s.quiz.o[i][1]);});
+  if(a===undefined){fb.textContent='';fb.className='fb';return;}
+  const o=s.quiz.o[a];fb.textContent=(o[1]?'':'Not quite. ')+o[2];fb.className='fb '+(o[1]?'right':'wrong');
+ };
+ s.quiz.o.forEach((o,i)=>{const b=document.createElement('button');b.type='button';b.textContent=o[0];b.onclick=()=>{answers[cur]=i;mark();};opts.append(b);});
+ mark();
+}
+
+function render(){
+ clearAll();
+ const s=S[cur],real=S.length-2;
+ $('stepMeta').textContent=s.recap?'Recap':cur?`Step ${cur} of ${real} · ${chapters[s.ch]}`:'Before you start';
+ $('pills').replaceChildren(...s.layers.map(l=>{const p=document.createElement('span');p.className='pill';p.textContent=layerName[l];return p;}));
+ $('stepTitle').textContent=s.t;$('stepLead').textContent=s.lead;
+ $('beats').replaceChildren(...s.beats.map((b,i)=>{const li=document.createElement('li');if(b[3])li.classList.add(b[3]);const n=document.createElement('span');n.className='bn';n.textContent=i+1;const t=document.createElement('span');t.textContent=b[0];li.append(n,t);return li;}));
+ beatAt={};s.beats.forEach((b,i)=>{if(typeof b[1]==='number'&&beatAt[b[1]]===undefined)beatAt[b[1]]=i;});
+ showBeats();
+ if(s.cap)caption(s.cap[0],'',s.cap[1],s.cap[2]);else{const b=s.beats[0];caption(b[0],1,b[2],b[3]);}
+ const[ip,tn,src]=s.r101;$('ip101').textContent=ip;$('ip101').setAttribute('class','tm '+tn);$('src101').textContent=src;$('src101').setAttribute('class','ts '+tn);
+ const[ip2,tn2,src2]=s.r102;$('ip102').textContent=ip2;$('ip102').setAttribute('class','tm '+tn2);$('src102').textContent=src2;$('src102').setAttribute('class','ts '+tn2);
+ const spot=s.routes.length>0;
+ ['room101','room102','rogue','core'].forEach(k=>{
+  const st=s.bad?.includes(k)?'bad':s.good?.includes(k)?'good':s.on?.includes(k)?'on':'';
+  [$('node-'+k),wires[k],leads[k],roomLead[k]].forEach(el=>{if(!el)return;el.classList.remove('on','good','bad','dim');if(st)el.classList.add(st);else if(spot)el.classList.add('dim');});
+ });
+ const usesUp=s.routes.some(r=>r[1]==='up');
+ $('node-internet').classList.remove('good');$('node-internet').classList.toggle('dim',spot&&!usesUp);upPath.classList.toggle('dim',spot&&!usesUp);
+ $('node-switch').classList.toggle('on',spot);$('node-panel').classList.toggle('on',spot);
+ for(let i=1;i<=4;i++)$('led'+i).classList.remove('on','bad');
+ $('block').setAttribute('hidden','');
+ document.querySelectorAll('#steps button').forEach(b=>{const n=+b.dataset.step;b.classList.toggle('now',n===cur);b.classList.toggle('past',n<cur);if(n===cur)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');});
+ $('prev').disabled=cur===0;$('next').disabled=cur===S.length-1;
+ $('next').textContent=cur===S.length-2?'Recap':'Next step';
+ quiz();
+ if(!$('sheet').hidden)details();
+ $('pbody').scrollTop=0;
+ stageMs=play(s);stageEnd=performance.now()+stageMs;
+}
+function centerStep(){
+ const nav=$('steps'),b=nav.querySelector('button.now');if(!b||nav.scrollWidth<=nav.clientWidth)return;
+ nav.scrollTo({left:b.offsetLeft-nav.offsetLeft-nav.clientWidth/2+b.offsetWidth/2});
+}
+function go(i){stopAuto();cur=Math.max(0,Math.min(S.length-1,i));render();centerStep();}
+function queueNext(ms){auto=later(()=>{auto=null;if(cur>=S.length-1){stopAuto();return;}cur++;render();centerStep();queueNext(stageMs);},ms);}
+
+$('steps').innerHTML=chapters.map((c,ci)=>{
+ const idx=S.map((s,i)=>s.ch===ci?i:-1).filter(i=>i>=0);
+ return `<div class="chap"><span class="chap-name">${c||'&nbsp;'}</span><div class="chap-row">${idx.map(i=>`<button type="button" data-step="${i}" title="${S[i].t}" aria-label="${S[i].recap?'Recap':'Step '+i+': '+S[i].t}"${S[i].recap?' class="recap"':''}>${S[i].recap?'Recap':i}</button>`).join('')}</div></div>`;
+}).join('');
+$('steps').addEventListener('click',e=>{const b=e.target.closest('button[data-step]');if(b)go(+b.dataset.step);});
+$('prev').onclick=()=>go(cur-1);
+$('next').onclick=()=>go(cur+1);
+$('replay').onclick=()=>{const was=!!auto&&!paused;stopAuto();render();if(was){setPlay('pause');queueNext(stageMs);}};
+$('play').onclick=()=>{
+ if(paused){resume();return;}
+ if(auto){pause();return;}
+ if(cur===S.length-1){cur=0;render();centerStep();}
+ setPlay('pause');queueNext(Math.max(600,stageEnd-performance.now()));
+};
+$('speed').onclick=()=>{
+ speed=speeds[(speeds.indexOf(speed)+1)%speeds.length];$('speed').textContent=speedLabel[speed];$('speed').setAttribute('aria-label','Playback speed: '+speedLabel[speed]);
+ const was=!!auto,wasPaused=paused;stopAuto();render();
+ if(was){setPlay('pause');queueNext(stageMs);if(wasPaused)pause();}
+};
+$('inspClose').onclick=closeInsp;$('inspBack').onclick=closeInsp;$('again').onclick=showBeats;$('more').onclick=openSheet;$('close').onclick=closeSheet;
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;details();});
+let appOn=false;
+if('IntersectionObserver' in window)new IntersectionObserver(([e])=>{appOn=e.isIntersecting&&e.intersectionRatio>.3;},{threshold:[0,.3,.6,1]}).observe($('why'));
+function fromHash(instant){const m=location.hash.match(/^#step-(\d+)$/);if(!m)return;go(+m[1]);$('why').scrollIntoView({behavior:instant||matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});}
+document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#step-"]');if(!a)return;e.preventDefault();history.pushState(null,'',a.getAttribute('href'));fromHash();});
+window.addEventListener('popstate',()=>fromHash());
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'){if(!$('insp').hidden)closeInsp();else closeSheet();return;}
+ if(!$('insp').hidden)return;
+ if(!appOn)return;
+ if(e.altKey||e.ctrlKey||e.metaKey||e.target.closest('input,select,textarea,[role=tab]'))return;
+ if(e.key==='ArrowRight'){e.preventDefault();go(cur+1);}
+ else if(e.key==='ArrowLeft'){e.preventDefault();go(cur-1);}
+});
+render();fromHash(true);
+if(document.fonts&&/^#step-/.test(location.hash))document.fonts.ready.then(()=>$('why').scrollIntoView());
+}
+</script>
+</body>
+</html>
