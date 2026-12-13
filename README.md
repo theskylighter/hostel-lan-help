@@ -15,8 +15,10 @@ Your laptop shows connected to the hostel Ethernet, but nothing loads, and its I
 3. **Make sure** nobody else is using the address.
 4. **Set** the static IP, in the settings screen or with a one-line command.
 5. **Check** that it works, with a short troubleshooting table.
-6. **Switch back** to automatic later.
-7. **Report** the rogue router, using a ready-to-send message for hostel IT.
+6. **Report** the rogue router, using a ready-to-send message for hostel IT.
+7. **Switch back** to automatic later, once it's gone.
+
+The steps work as a checklist: one step is open at a time, finished steps are ticked, and a progress bar along the top shows how far you are.
 
 Below the guide, an interactive walkthrough shows *why* it works. Packets move through the wall jacks, patch panel and switch. Click any packet to open it layer by layer, down to the raw bytes, with real checksums.
 

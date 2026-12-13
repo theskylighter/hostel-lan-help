@@ -82,15 +82,15 @@
     {
      "@type": "HowToStep",
      "position": 6,
-     "name": "Switch back to automatic later",
-     "text": "Set the connection back to DHCP once the rogue router is removed or when you use another network.",
+     "name": "Get it fixed for everyone",
+     "text": "Send hostel IT the rogue DHCP server address, its MAC address, your room and the time so they can remove it and turn on DHCP snooping.",
      "url": "https://shivam.is-a.dev/hostel-lan-help/static-ip/#s6"
     },
     {
      "@type": "HowToStep",
      "position": 7,
-     "name": "Get it fixed for everyone",
-     "text": "Send hostel IT the rogue DHCP server address, its MAC address, your room and the time so they can remove it and turn on DHCP snooping.",
+     "name": "Switch back to automatic later",
+     "text": "Set the connection back to DHCP once the rogue router is removed or when you use another network.",
      "url": "https://shivam.is-a.dev/hostel-lan-help/static-ip/#s7"
     }
    ]
@@ -134,7 +134,7 @@ html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--body);overflow-x:clip;-webkit-font-smoothing:antialiased}
 button{font:inherit;color:inherit;cursor:pointer}
 :focus-visible{outline:3px solid var(--college);outline-offset:2px;border-radius:6px}
-[hidden]{display:none!important}
+[hidden]:not([hidden=until-found]){display:none!important}
 
 /* One screen: header row, then diagram + step panel filling the rest */
 .app{height:100%;display:flex;flex-direction:column}
@@ -342,7 +342,7 @@ pre{overflow-x:auto;background:var(--tint);border-radius:10px;padding:12px;margi
 .cta{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:10px;background:var(--ink);color:var(--paper);font-weight:600;text-decoration:none;border:2px solid var(--ink)}
 .cta:hover{background:var(--college);border-color:var(--college)}
 .cta.ghost{background:transparent;color:var(--ink)}.cta.ghost:hover{background:var(--paper);color:var(--ink);border-color:var(--ink)}
-.cta.small{min-height:40px;padding:0 16px;font-size:15px}
+.cta.cta-sm{min-height:40px;padding:0 16px;font-size:15px}
 .need{font-size:15px;color:var(--muted);margin:0;max-width:56ch}
 .symptom{margin:0;background:var(--term);color:var(--term-ink);border-radius:16px;padding:22px 22px 18px;border:1px solid var(--line);box-shadow:0 18px 40px -24px #06222e88}
 .symptom pre{background:none;padding:0;margin:0 0 14px;font:clamp(13px,1.15vw,15px)/1.7 var(--mono);color:var(--term-ink);white-space:pre;overflow-x:auto}
@@ -360,7 +360,7 @@ pre{overflow-x:auto;background:var(--tint);border-radius:10px;padding:12px;margi
 html[data-os=win] .os:not([data-os~=win]),html[data-os=mac] .os:not([data-os~=mac]),html[data-os=linux] .os:not([data-os~=linux]),html[data-os=android] .os:not([data-os~=android]),html[data-os=iphone] .os:not([data-os~=iphone]){display:none}
 
 .gd{max-width:1240px;margin:0 auto;padding:clamp(28px,4vw,52px) max(16px,3vw) 24px;display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:56px;align-items:start}
-.st,#fix{scroll-margin-top:72px}
+.st,#fix{scroll-margin-top:90px}
 .st{position:relative;display:grid;grid-template-columns:48px minmax(0,1fr);gap:0 20px;padding-bottom:44px}
 .st::before{content:"";position:absolute;left:22px;top:52px;bottom:6px;width:3px;border-radius:2px;background:var(--college);opacity:.3}
 .st:last-child::before{display:none}
@@ -436,34 +436,99 @@ button.small{min-height:46px;padding:0 12px;border-radius:9px;border:1.5px solid
  .osbar-l{display:none}
  .osbar{padding-inline:12px}.seg{gap:2px;padding:3px}.seg button{padding:0 9px;font-size:14px}.seg-sep{margin:0 2px}
 }
-/* Phones: smaller type and tighter spacing so more fits on screen. Inputs stay 16px so iOS doesn't zoom on focus. */
+/* ===== Checklist accordion: the whole plan stays visible; only the open step takes space ===== */
+.osbar{position:sticky}
+/* Top progress bar: one segment per step; finished = solid, open = pale, the rest = grey */
+.topbar{display:none}
+.js-acc .topbar{position:fixed;top:0;left:0;right:0;z-index:40;display:flex;gap:3px;height:6px;padding:0;background:var(--bg);transition:opacity .25s}
+.topbar i{flex:1;background:var(--line);transition:background-color .3s}
+.topbar i.on{background:color-mix(in srgb,var(--college) 40%,var(--line))}
+.topbar i.done{background:var(--college)}
+.topbar.off{opacity:0;pointer-events:none}
+.js-acc .osbar{top:6px}
+.prog-t{order:3;margin-left:auto;font-size:14px;font-weight:600;color:var(--muted);white-space:nowrap}
+.phase{margin:0 0 10px;padding-left:68px;font:600 15px var(--display);color:var(--muted)}
+.phase:not(:first-child){margin-top:14px}
+.js-acc .st{padding-bottom:16px}
+.js-acc .st.open{padding-bottom:40px}
+.js-acc .st-body h2{margin:0}
+.st-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;width:100%;padding:8px 0 0;border:0;background:none;text-align:left;font:inherit;color:inherit;cursor:pointer}
+@media(hover:hover){.st-head:hover .st-title{text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:4px}}
+.st-meta{flex:none;display:flex;align-items:center;gap:8px;margin-top:6px;font:500 14px var(--body);color:var(--muted)}
+.st-meta::after{content:"";width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-3px);transition:transform .2s}
+.st.open .st-meta::after{transform:rotate(225deg) translate(-2px,-1px)}
+.st-sum{margin:4px 0 0!important;font-size:15px;color:var(--muted);cursor:pointer}
+.st.open .st-sum{display:none}
+.st-content{padding-top:12px}
+.st.done:not(.open) .st-title{color:var(--muted)}
+.st.done .num{background:var(--college);border-color:var(--college);color:var(--paper);font-size:0}
+.st.done .num::after{content:"";width:12px;height:7px;border-left:2.5px solid var(--paper);border-bottom:2.5px solid var(--paper);transform:rotate(-45deg) translate(1px,-1px)}
+.st.open .num{box-shadow:0 0 0 4px color-mix(in srgb,var(--college) 22%,transparent)}
+.js-acc .num{cursor:pointer}
+.st-next{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-top:20px}
+.st-next .cta{border:0}
+.finish{margin:4px 0 0 68px;padding:14px 16px;border-radius:12px;background:var(--good-soft);font-size:16px}
+.finish p{margin:0 0 4px}.finish button{border:0;background:none;padding:0;color:var(--college-ink);text-decoration:underline;text-underline-offset:3px;font-size:14px}
+.mycard li.done a{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--line)}
+@media(max-width:899px){.phase,.finish{padding-left:50px}.finish{margin-left:0;padding-left:16px}}
+@media print{.st-content{display:block!important;content-visibility:visible!important}.st-sum,.st-next,.topbar,.finish{display:none!important}}
+/* Phones: about 10% more compact, and calmer. Only two kinds of surface (dark command boxes and one light panel for
+   the forms); everything else is flat text with a coloured rule. Spacing: 8px inside groups, 16px between blocks,
+   28px between steps. Inputs stay 16px so iOS doesn't zoom on focus. */
 @media(max-width:600px){
- body{font-size:15px}
- .hero{padding:22px 14px 24px}
- .crumb{font-size:13px;margin-bottom:10px}
- .hero h1{font-size:27px;margin-bottom:12px}
- .lead-in{font-size:15px;line-height:1.5;margin-bottom:18px}
- .hero-cta{gap:8px;margin-bottom:12px}.cta{min-height:44px;padding:0 16px;font-size:15px}
- .need{font-size:13px}
- .symptom{padding:14px 14px 12px;border-radius:12px}.symptom pre{font-size:11.5px;margin-bottom:10px}.symptom figcaption{font-size:13px;padding-top:10px}
- .seg button{min-height:34px;font-size:13px;padding:0 8px}
- .gd{padding:22px 12px 16px}
- .st{grid-template-columns:30px minmax(0,1fr);gap:0 10px;padding-bottom:30px}
- .num{width:30px;height:30px;font-size:15px;border-width:2px}.st::before{left:13.5px;top:36px;width:2.5px}
- .st-body{font-size:15px;line-height:1.55}
- .st-body h2{font-size:21px;margin:3px 0 10px}.st-body h3{font-size:16px}
- .st-body ol,.st-body ul{padding-left:18px}
- pre.cmd{font-size:12px;line-height:1.6;padding:10px 64px 10px 12px;border-radius:10px}
- .copy{min-height:30px;padding:0 9px;font-size:12px;top:6px;right:6px}
- .or,.aside-note,.why-link,.hint,.range,.warns li,.fields label{font-size:13.5px}
- .verdict>div,.note-box{padding:12px 14px 2px}.verdict>div,.note-box p{font-size:14px}
- .helper{padding:14px 14px 4px}
- .mine dd{font-size:13px}.mine div{padding:6px 10px}
- .trouble{font-size:14px}
- .msg textarea{font-size:12.5px}
- .site-foot{font-size:13px}
+ body{font-size:14px}
+ .hero{padding:18px 14px 20px}
+ .crumb{font-size:12.5px;margin-bottom:8px}
+ .hero h1{font-size:24.5px;margin-bottom:10px}
+ .lead-in{font-size:14px;line-height:1.5;margin-bottom:16px}
+ .hero-cta{gap:8px;margin-bottom:10px}.cta{min-height:42px;padding:0 15px;font-size:14px;border-radius:9px}
+ .need{font-size:12.5px}
+ .symptom{padding:12px 12px 10px;border-radius:10px;box-shadow:none}.symptom pre{font-size:10.5px;line-height:1.6;margin-bottom:8px}.symptom figcaption{font-size:12.5px;padding-top:8px}
+ .osbar{padding:8px 12px}.seg{gap:2px;padding:3px;border-radius:10px}.seg button{min-height:32px;font-size:13px;padding:0 8px;border-radius:7px}
+ .gd{padding:20px 12px 12px}
+ .st{grid-template-columns:28px minmax(0,1fr);gap:0 10px;padding-bottom:28px}
+ .num{width:28px;height:28px;font-size:14px;border-width:2px}.st::before{left:12.5px;top:34px;width:2px}
+ .st-body{font-size:14px;line-height:1.55}
+ .st-body h2{font-size:19px;margin:3px 0 8px}.st-body h3{font-size:14.5px;margin-bottom:6px}
+ .st-body p,.st-body ol,.st-body ul{margin-bottom:12px}.st-body ol,.st-body ul{padding-left:18px}.st-body li{margin-bottom:4px}
+ pre.cmd{font-size:11.5px;line-height:1.55;padding:9px 58px 9px 11px;border-radius:9px;margin:2px 0 12px}
+ .copy{min-height:28px;padding:0 8px;font-size:11.5px;top:5px;right:5px;border-radius:7px}
+ .or,.aside-note,.why-link,.hint,.range,.fields label{font-size:12.5px}
+ /* flatten: coloured rules instead of boxes */
+ .verdict{gap:12px;margin:4px 0 16px}
+ .verdict .yes,.verdict .no,.note-box{background:none;border:0;border-left:3px solid var(--line);border-radius:0;padding:0 0 0 12px;font-size:13.5px}
+ .verdict .yes{border-left-color:var(--rogue)}.verdict .no{border-left-color:var(--line)}
+ .verdict ul{margin-bottom:6px}.verdict .no p{margin:0}
+ .note-box{border-left-color:var(--rogue);margin-bottom:12px}.note-box p{font-size:13.5px}
+ .warn-line{padding:8px 11px;border-radius:8px;font-size:13.5px}
+ .warns li{font-size:12.5px;padding:7px 10px;border-radius:7px}
+ .why-link{border-top:0;padding-top:0;margin-top:0}
+ /* the one light panel: forms and your settings */
+ .helper{border:0;border-radius:12px;padding:12px 12px 2px}
+ .fields{gap:10px;margin-bottom:10px}.fields label{gap:4px}.fields input{min-height:42px;border-radius:8px}
+ button.small{min-height:42px;font-size:12.5px;padding:0 10px}
+ .err{font-size:12.5px}
+ .mine{grid-template-columns:1fr 1fr;gap:6px 12px;background:var(--paper);border-radius:12px;padding:10px 12px;margin-bottom:12px}
+ .mine div{background:none;border:0;padding:0;border-radius:0}.mine dt{font-size:11.5px}.mine dd{font-size:12.5px}
+ .trouble{font-size:13px;margin-bottom:12px}.trouble td{padding:7px 8px 7px 0}.trouble th{font-size:12px}
+ .msg{gap:8px;margin-bottom:12px}.msg textarea{font-size:12px;border:0;border-radius:12px;padding:10px 12px}
+ .site-foot{font-size:12.5px;padding:20px 14px 28px}
  .canvas svg{width:max(100%,660px)}
  .key .sep{display:none}
+ .prog-t{display:none}
+ .js-acc .topbar{height:5px;gap:2px}.js-acc .osbar{top:5px}
+ .phase{padding-left:38px;font-size:13px;margin-bottom:6px}.phase:not(:first-child){margin-top:10px}
+ .js-acc .st{padding-bottom:10px}.js-acc .st.open{padding-bottom:28px}
+ .st-head{padding-top:4px;gap:8px}
+ .st:not(.open) .st-title{font-size:17px}
+ .st,#fix{scroll-margin-top:76px}
+ .st-meta{font-size:12px;margin-top:4px;gap:6px}.st-meta::after{width:6px;height:6px}
+ .st-sum{font-size:12.5px;line-height:1.45;margin-top:2px!important}
+ .st-content{padding-top:8px}
+ .st.done .num::after{width:10px;height:6px;border-width:2px}
+ .st.open .num{box-shadow:0 0 0 3px color-mix(in srgb,var(--college) 22%,transparent)}
+ .st-next{margin-top:14px}
+ .finish{font-size:13.5px;padding:12px 14px}
 }
 @media print{
  .osbar,.app,.mycard,.hero-cta,.copy,#useSug,.symptom,.insp,.why-link{display:none!important}
@@ -478,7 +543,7 @@ button.small{min-height:46px;padding:0 12px;border-radius:9px;border:1.5px solid
   <div class="hero-text">
    <p class="crumb"><a href="../">Hostel LAN Help</a></p>
    <h1>Hostel LAN connected but no internet? Fix it with a static IP</h1>
-   <p class="lead-in">Your laptop says it's connected to the hostel Ethernet, but nothing loads, and its address starts with 192.168. Usually that means someone's home router is plugged in the wrong way and is handing out bad settings. You can get yourself back online in about ten minutes, then get it fixed for everyone.</p>
+   <p class="lead-in">Connected to the hostel Ethernet, but nothing loads, and your IP starts with 192.168? A router plugged in the wrong way is handing out bad settings. Get back online in about ten minutes, then get it fixed for everyone.</p>
    <div class="hero-cta"><a class="cta" href="#s1">Start the fix</a><a class="cta ghost" href="#why">See why it happens</a></div>
    <p class="need">You'll need admin rights on your laptop, and your hostel's network settings. Step 2 shows where to find them.</p>
   </div>
@@ -493,9 +558,11 @@ button.small{min-height:46px;padding:0 12px;border-radius:9px;border:1.5px solid
  </div>
 </header>
 
+<div class="topbar" id="topbar" aria-hidden="true"></div>
 <main class="guide" id="fix">
  <div class="osbar" role="group" aria-label="Show steps for">
   <span class="osbar-l">Show steps for</span>
+  <span class="prog-t" id="progT" aria-live="polite"></span>
   <div class="seg" id="osSeg">
    <button type="button" data-os="win" aria-pressed="true">Windows</button><button type="button" data-os="mac" aria-pressed="false">macOS</button><button type="button" data-os="linux" aria-pressed="false">Linux</button><span class="seg-sep" aria-hidden="true"></span><button type="button" data-os="android" aria-pressed="false">Android</button><button type="button" data-os="iphone" aria-pressed="false">iPhone</button>
   </div>
@@ -504,6 +571,7 @@ button.small{min-height:46px;padding:0 12px;border-radius:9px;border:1.5px solid
  <div class="gd">
  <div class="steps-col">
 
+ <p class="phase">Diagnose</p>
  <section class="st" id="s1" aria-labelledby="s1h">
   <span class="num" aria-hidden="true">1</span>
   <div class="st-body">
@@ -528,7 +596,7 @@ nmcli -f DHCP4 device show | grep server_identifier</code></pre></div>
 
    <div class="note-box">
     <h3>Before you change anything: note the rogue router's details</h3>
-    <p>The DHCP server you see now is the rogue router. Step 7 uses its address and MAC address to get it removed, and you can only read the MAC while you're still on its settings.</p>
+    <p>The DHCP server you see now is the rogue router. Step 6 uses its address and MAC address to get it removed, and you can only read the MAC while you're still on its settings.</p>
     <div class="os" data-os="win"><pre class="cmd"><code>arp -a <span data-f="rogue">192.168.0.1</span></code></pre></div>
     <div class="os" data-os="mac"><pre class="cmd"><code>arp -n <span data-f="rogue">192.168.0.1</span></code></pre></div>
     <div class="os" data-os="linux"><pre class="cmd"><code>ip neigh show <span data-f="rogue">192.168.0.1</span></code></pre></div>
@@ -542,6 +610,7 @@ nmcli -f DHCP4 device show | grep server_identifier</code></pre></div>
   </div>
  </section>
 
+ <p class="phase">Fix</p>
  <section class="st" id="s2" aria-labelledby="s2h">
   <span class="num" aria-hidden="true">2</span>
   <div class="st-body">
@@ -640,10 +709,29 @@ nslookup example.com</code></pre></div>
   </div>
  </section>
 
+ <p class="phase">Afterwards</p>
  <section class="st" id="s6" aria-labelledby="s6h">
   <span class="num" aria-hidden="true">6</span>
   <div class="st-body">
-   <h2 id="s6h">Switch back to automatic later</h2>
+   <h2 id="s6h">Get it fixed for everyone</h2>
+   <p>Your static IP fixes only your laptop. The rogue router is still breaking everyone else's connection, and anyone who doesn't know this trick stays offline. Send this to hostel IT or the warden:</p>
+   <div class="fields two">
+    <label>Hostel and room<input id="rRoom" autocomplete="off" placeholder="Block C, room 101"></label>
+    <label>When you saw it<input id="rTime" autocomplete="off"></label>
+   </div>
+   <div class="msg">
+    <textarea id="rMsg" rows="9" aria-label="Message to send" spellcheck="false"></textarea>
+    <button type="button" class="cta cta-sm" id="rCopy">Copy message</button>
+   </div>
+   <p><b>If it's your own router:</b> plug the wall cable into its <b>WAN</b> or <b>Internet</b> port, or, if you only use it for Wi-Fi, turn off its DHCP server.</p>
+   <p class="why-link">How the admin finds and blocks it: <a href="#step-9">trace the MAC</a> and <a href="#step-10">DHCP snooping (walkthrough steps 9 and 10)</a></p>
+  </div>
+ </section>
+
+ <section class="st" id="s7" aria-labelledby="s7h">
+  <span class="num" aria-hidden="true">7</span>
+  <div class="st-body">
+   <h2 id="s7h">Switch back to automatic later</h2>
    <p>A static IP only works on this one network. Switch back once the rogue router is gone, when you change rooms or hostels, or before you plug in at home or in a lab, or the connection won't work there.</p>
    <div class="os" data-os="win"><p>Settings → Network &amp; internet → Ethernet → IP assignment → Edit → <b>Automatic (DHCP)</b>. Or, as administrator:</p>
     <pre class="cmd"><code>netsh interface ipv4 set address name="Ethernet" source=dhcp
@@ -658,24 +746,6 @@ sudo nmcli connection up "Wired connection 1"</code></pre></div>
    <div class="os" data-os="iphone"><p>Configure IP → <b>Automatic</b>, and Configure DNS → <b>Automatic</b>.</p></div>
   </div>
  </section>
-
- <section class="st" id="s7" aria-labelledby="s7h">
-  <span class="num" aria-hidden="true">7</span>
-  <div class="st-body">
-   <h2 id="s7h">Get it fixed for everyone</h2>
-   <p>Your static IP fixes only your laptop. The rogue router is still breaking everyone else's connection, and anyone who doesn't know this trick stays offline. Send this to hostel IT or the warden:</p>
-   <div class="fields two">
-    <label>Hostel and room<input id="rRoom" autocomplete="off" placeholder="Block C, room 101"></label>
-    <label>When you saw it<input id="rTime" autocomplete="off"></label>
-   </div>
-   <div class="msg">
-    <textarea id="rMsg" rows="9" aria-label="Message to send" spellcheck="false"></textarea>
-    <button type="button" class="cta small" id="rCopy">Copy message</button>
-   </div>
-   <p><b>If it's your own router:</b> plug the wall cable into its <b>WAN</b> or <b>Internet</b> port, or, if you only use it for Wi-Fi, turn off its DHCP server.</p>
-   <p class="why-link">How the admin finds and blocks it: <a href="#step-9">trace the MAC</a> and <a href="#step-10">DHCP snooping (walkthrough steps 9 and 10)</a></p>
-  </div>
- </section>
  </div>
 
  <aside class="mycard" aria-label="Your settings">
@@ -685,7 +755,7 @@ sudo nmcli connection up "Wired connection 1"</code></pre></div>
    <div><dt>IP address</dt><dd data-f="ip">[your IP]</dd></div><div><dt>Subnet mask</dt><dd data-f="mask">[subnet mask]</dd></div><div><dt>Gateway</dt><dd data-f="gw">[gateway]</dd></div><div><dt>DNS</dt><dd data-f="dns">[DNS]</dd></div>
   </dl>
   <nav aria-label="Steps"><ol>
-   <li><a href="#s1">Check it's this problem</a></li><li><a href="#s2">Get the settings</a></li><li><a href="#s3">Check the address is free</a></li><li><a href="#s4">Set the static IP</a></li><li><a href="#s5">Check it works</a></li><li><a href="#s6">Switch back later</a></li><li><a href="#s7">Get it fixed</a></li>
+   <li><a href="#s1">Check it's this problem</a></li><li><a href="#s2">Get the settings</a></li><li><a href="#s3">Check the address is free</a></li><li><a href="#s4">Set the static IP</a></li><li><a href="#s5">Check it works</a></li><li><a href="#s6">Get it fixed</a></li><li><a href="#s7">Switch back later</a></li>
   </ol></nav>
  </aside>
  </div>

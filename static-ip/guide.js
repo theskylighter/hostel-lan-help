@@ -109,12 +109,93 @@ Thanks`;
   $('rCopy').addEventListener('click', () => copyText($('rMsg').value, $('rCopy'), 'Copied'));
   message();
 
-  /* Highlight the current step in the side card */
-  const links = [...document.querySelectorAll('.mycard nav a')];
-  if ('IntersectionObserver' in window) {
-    const io = new IntersectionObserver(es => es.forEach(e => {
-      if (e.isIntersecting) links.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id));
-    }), { rootMargin: '-35% 0px -60% 0px' });
-    document.querySelectorAll('.st').forEach(s => io.observe(s));
+  /* Checklist accordion. Without JS every step stays open. Collapsed steps use hidden="until-found",
+     so find-in-page still finds their text and opens them. */
+  const STEPS = [
+    ['s1', "Check it's this problem", '2 min', "Read your IP, gateway and DHCP server, and note the rogue router's details."],
+    ['s2', 'Get the settings', '2 min', "Get the gateway, mask and DNS from hostel IT or a friend, and enter them."],
+    ['s3', 'Check the address is free', '1 min', "Make sure nobody else is using the address you'll take."],
+    ['s4', 'Set the static IP', '3 min', 'Enter the settings on your device, or run one command.'],
+    ['s5', 'Check it works', '1 min', "Ping the gateway, then a website, to confirm you're online."],
+    ['s6', 'Get it fixed', '1 min', 'Send hostel IT a ready-made message so it gets fixed for everyone.'],
+    ['s7', 'Switch back later', 'later', 'Go back to automatic once the rogue router is gone.']
+  ];
+  const done = new Set((store.get('done', [])).filter(id => STEPS.some(x => x[0] === id)));
+  const sec = id => document.getElementById(id);
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  root.classList.add('js-acc');
+  $('topbar').replaceChildren(...STEPS.map(() => document.createElement('i')));
+  if ('IntersectionObserver' in window) new IntersectionObserver(([e]) => $('topbar').classList.toggle('off', e.isIntersecting && e.intersectionRatio > 0.3), { threshold: [0, 0.3, 0.6] }).observe($('why'));
+  STEPS.forEach(([id, short, time, sum], i) => {
+    const s = sec(id), body = s.querySelector('.st-body'), h2 = body.querySelector('h2');
+    const content = document.createElement('div'); content.className = 'st-content'; content.id = id + 'c';
+    content.setAttribute('role', 'region'); content.setAttribute('aria-labelledby', h2.id);
+    while (h2.nextSibling) content.append(h2.nextSibling);
+    const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'st-head'; btn.setAttribute('aria-controls', content.id);
+    const t = document.createElement('span'); t.className = 'st-title'; t.textContent = h2.textContent;
+    const m = document.createElement('span'); m.className = 'st-meta'; m.textContent = time;
+    btn.append(t, m); h2.replaceChildren(btn);
+    const p = document.createElement('p'); p.className = 'st-sum'; p.textContent = sum;
+    const next = document.createElement('div'); next.className = 'st-next';
+    const nb = document.createElement('button'); nb.type = 'button'; nb.className = 'cta cta-sm';
+    next.append(nb); content.append(next);
+    body.append(p, content);
+    btn.addEventListener('click', () => (s.classList.contains('open') ? close(id) : open(id, true)));
+    s.querySelector('.num').addEventListener('click', () => btn.click());
+    p.addEventListener('click', () => btn.click());
+    nb.addEventListener('click', () => { done.add(id); save(); const n = nextOf(i); if (n) open(n[0], true); else { close(id); finish(); } });
+    content.addEventListener('beforematch', () => open(id, false));
+  });
+  /* The next unfinished step after this one, wrapping round to any earlier one that was skipped */
+  function nextOf(i) { const left = x => !done.has(x[0]) && x !== STEPS[i]; return STEPS.slice(i + 1).find(left) || STEPS.find(left); }
+  function save() { store.set('done', [...done]); paint(); }
+  function paint() {
+    STEPS.forEach(([id]) => {
+      sec(id).classList.toggle('done', done.has(id));
+      const i = STEPS.findIndex(x => x[0] === id), n = nextOf(i);
+      sec(id).querySelector('.st-next button').textContent = n ? 'Done, next: ' + n[1] : i === STEPS.length - 1 ? 'Got it' : 'Done';
+      const li = document.querySelector('.mycard a[href="#' + id + '"]'); if (li) li.parentElement.classList.toggle('done', done.has(id));
+    });
+    const n = done.size;
+    [...$('topbar').children].forEach((seg, k) => {
+      const id = STEPS[k][0]; seg.className = done.has(id) ? 'done' : sec(id).classList.contains('open') ? 'on' : '';
+      seg.title = (k + 1) + '. ' + STEPS[k][1] + (done.has(id) ? ' (done)' : '');
+    });
+    $('progT').textContent = n ? n + ' of ' + STEPS.length + ' done' : STEPS.length + ' steps, about 10 min';
+    const f = document.querySelector('.finish'); if (f && n < STEPS.length) f.remove();
   }
+  function close(id) {
+    const s = sec(id); s.classList.remove('open');
+    s.querySelector('.st-head').setAttribute('aria-expanded', 'false');
+    sec(id + 'c').setAttribute('hidden', 'until-found');
+  }
+  function open(id, scroll) {
+    STEPS.forEach(([o]) => { if (o !== id) close(o); });
+    const s = sec(id); s.classList.add('open');
+    s.querySelector('.st-head').setAttribute('aria-expanded', 'true');
+    sec(id + 'c').removeAttribute('hidden');
+    document.querySelectorAll('.mycard nav a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + id));
+    paint();
+    if (scroll) requestAnimationFrame(() => s.scrollIntoView({ block: 'start', behavior: reduced ? 'auto' : 'smooth' }));
+  }
+  function finish() {
+    if (document.querySelector('.finish')) return;
+    const f = document.createElement('div'); f.className = 'finish'; f.setAttribute('role', 'status');
+    const p1 = document.createElement('p'); p1.textContent = "All done. You're online, and hostel IT knows about the rogue router.";
+    const r = document.createElement('button'); r.type = 'button'; r.textContent = 'Start the checklist again';
+    r.addEventListener('click', () => { done.clear(); save(); open('s1', true); });
+    f.append(p1, r); sec('s7').after(f);
+  }
+  /* Links to #s1 to #s7 (hero button, side card) open that step */
+  document.addEventListener('click', e => {
+    const a = e.target.closest('a[href^="#s"]'); if (!a) return;
+    const id = a.getAttribute('href').slice(1); if (!STEPS.some(x => x[0] === id)) return;
+    e.preventDefault(); history.replaceState(null, '', '#' + id); open(id, true);
+  });
+  window.addEventListener('hashchange', () => { const id = location.hash.slice(1); if (STEPS.some(x => x[0] === id)) open(id, true); });
+  const fromHash = location.hash.slice(1);
+  const first = STEPS.find(x => x[0] === fromHash) || STEPS.find(x => !done.has(x[0]));
+  STEPS.forEach(([id]) => close(id));
+  if (first) open(first[0], first[0] === fromHash); else finish();
+  paint();
 })();
