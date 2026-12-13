@@ -23,9 +23,9 @@ for (const page of PAGES) {
   const desc = (html.match(/<meta name="description" content="([^"]*)">/) || [])[1] || '';
   desc.length >= 70 && desc.length <= 160 ? ok(`description (${desc.length} chars)`) : fail(`${page}: description is ${desc.length} chars, want 70-160`);
   const canon = (html.match(/<link rel="canonical" href="([^"]+)">/) || [])[1] || '';
-  const expect = 'https://theskylighter.github.io' + BASE + page.replace(/index\.html$/, '');
+  const expect = 'https://shivam.is-a.dev' + BASE + page.replace(/index\.html$/, '');
   canon === expect ? ok('canonical URL') : fail(`${page}: canonical is ${canon}, want ${expect}`);
-  for (const m of html.matchAll(/content="https:\/\/theskylighter\.github\.io\/hostel-lan-help\/([^"]+\.png)"/g))
+  for (const m of html.matchAll(/content="https:\/\/shivam\.is-a\.dev\/hostel-lan-help\/([^"]+\.png)"/g))
     existsSync(m[1]) ? ok(`image ${m[1]}`) : fail(`${page}: missing image ${m[1]}`);
   (html.match(/<h1[\s>]/g) || []).length === 1 ? ok('exactly one <h1>') : fail(`${page}: needs exactly one <h1>`);
   const ids = new Set([...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]));

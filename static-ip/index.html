@@ -5,22 +5,22 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Hostel LAN connected, no internet? Fix with a static IP</title>
 <meta name="description" content="Hostel Ethernet connected but no internet, and your IP starts with 192.168? A rogue router is handing out bad settings. Set a static IP in 10 minutes.">
-<link rel="canonical" href="https://theskylighter.github.io/hostel-lan-help/static-ip/">
+<link rel="canonical" href="https://shivam.is-a.dev/hostel-lan-help/static-ip/">
 <meta name="theme-color" content="#06222e">
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Hostel LAN Help">
 <meta property="og:title" content="Hostel LAN connected, no internet? Fix with a static IP">
 <meta property="og:description" content="Hostel Ethernet connected but no internet, and your IP starts with 192.168? A rogue router is handing out bad settings. Set a static IP in 10 minutes.">
-<meta property="og:url" content="https://theskylighter.github.io/hostel-lan-help/static-ip/">
-<meta property="og:image" content="https://theskylighter.github.io/hostel-lan-help/assets/og-static-ip.png">
+<meta property="og:url" content="https://shivam.is-a.dev/hostel-lan-help/static-ip/">
+<meta property="og:image" content="https://shivam.is-a.dev/hostel-lan-help/assets/og-static-ip.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Hostel LAN connected but no internet? Fix it with a static IP. A network diagram shows a rogue router answering a laptop.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Hostel LAN connected, no internet? Fix with a static IP">
 <meta name="twitter:description" content="Hostel Ethernet connected but no internet, and your IP starts with 192.168? A rogue router is handing out bad settings. Set a static IP in 10 minutes.">
-<meta name="twitter:image" content="https://theskylighter.github.io/hostel-lan-help/assets/og-static-ip.png">
+<meta name="twitter:image" content="https://shivam.is-a.dev/hostel-lan-help/assets/og-static-ip.png">
 <script type="application/ld+json">
 {
  "@context": "https://schema.org",
@@ -29,10 +29,10 @@
    "@type": "HowTo",
    "name": "Hostel LAN connected, no internet? Fix with a static IP",
    "description": "Hostel Ethernet connected but no internet, and your IP starts with 192.168? A rogue router is handing out bad settings. Set a static IP in 10 minutes.",
-   "url": "https://theskylighter.github.io/hostel-lan-help/static-ip/",
+   "url": "https://shivam.is-a.dev/hostel-lan-help/static-ip/",
    "inLanguage": "en",
    "totalTime": "PT10M",
-   "image": "https://theskylighter.github.io/hostel-lan-help/assets/og-static-ip.png",
+   "image": "https://shivam.is-a.dev/hostel-lan-help/assets/og-static-ip.png",
    "tool": [
     {
      "@type": "HowToTool",
@@ -49,49 +49,49 @@
      "position": 1,
      "name": "Check that this is your problem",
      "text": "Look at your IP address, gateway and DHCP server. If they are 192.168.0.x or 192.168.1.x on a hostel network that uses a different range, a rogue router gave them to you. Note its address and MAC address.",
-     "url": "https://theskylighter.github.io/hostel-lan-help/static-ip/#s1"
+     "url": "https://shivam.is-a.dev/hostel-lan-help/static-ip/#s1"
     },
     {
      "@type": "HowToStep",
      "position": 2,
      "name": "Get your hostel's correct settings",
      "text": "Get the gateway, subnet mask and DNS server from hostel IT or from a friend's working laptop. Do not copy the settings your laptop has now.",
-     "url": "https://theskylighter.github.io/hostel-lan-help/static-ip/#s2"
+     "url": "https://shivam.is-a.dev/hostel-lan-help/static-ip/#s2"
     },
     {
      "@type": "HowToStep",
      "position": 3,
      "name": "Make sure nobody else is using your address",
      "text": "Pick an address near the top of the range. Windows and macOS warn about a conflict when you save it; on Linux check first with arping -D.",
-     "url": "https://theskylighter.github.io/hostel-lan-help/static-ip/#s3"
+     "url": "https://shivam.is-a.dev/hostel-lan-help/static-ip/#s3"
     },
     {
      "@type": "HowToStep",
      "position": 4,
      "name": "Set the static IP",
      "text": "Enter the IP address, subnet mask, gateway and DNS in your network settings for the Ethernet connection, or use netsh, networksetup or nmcli.",
-     "url": "https://theskylighter.github.io/hostel-lan-help/static-ip/#s4"
+     "url": "https://shivam.is-a.dev/hostel-lan-help/static-ip/#s4"
     },
     {
      "@type": "HowToStep",
      "position": 5,
      "name": "Check that it works",
      "text": "Ping the gateway, then 1.1.1.1, then look up a website name.",
-     "url": "https://theskylighter.github.io/hostel-lan-help/static-ip/#s5"
+     "url": "https://shivam.is-a.dev/hostel-lan-help/static-ip/#s5"
     },
     {
      "@type": "HowToStep",
      "position": 6,
      "name": "Switch back to automatic later",
      "text": "Set the connection back to DHCP once the rogue router is removed or when you use another network.",
-     "url": "https://theskylighter.github.io/hostel-lan-help/static-ip/#s6"
+     "url": "https://shivam.is-a.dev/hostel-lan-help/static-ip/#s6"
     },
     {
      "@type": "HowToStep",
      "position": 7,
      "name": "Get it fixed for everyone",
      "text": "Send hostel IT the rogue DHCP server address, its MAC address, your room and the time so they can remove it and turn on DHCP snooping.",
-     "url": "https://theskylighter.github.io/hostel-lan-help/static-ip/#s7"
+     "url": "https://shivam.is-a.dev/hostel-lan-help/static-ip/#s7"
     }
    ]
   },
@@ -102,13 +102,13 @@
      "@type": "ListItem",
      "position": 1,
      "name": "Hostel LAN Help",
-     "item": "https://theskylighter.github.io/hostel-lan-help/"
+     "item": "https://shivam.is-a.dev/hostel-lan-help/"
     },
     {
      "@type": "ListItem",
      "position": 2,
      "name": "Static IP fix",
-     "item": "https://theskylighter.github.io/hostel-lan-help/static-ip/"
+     "item": "https://shivam.is-a.dev/hostel-lan-help/static-ip/"
     }
    ]
   }

@@ -1,12 +1,12 @@
 # Hostel LAN Help
 
-**Live:** https://theskylighter.github.io/hostel-lan-help/
+**Live:** https://shivam.is-a.dev/hostel-lan-help/
 
 Plain-language fixes for hostel and campus network problems, written for students.
 
 ## Guides
 
-### [Hostel LAN connected but no internet? Fix it with a static IP](https://theskylighter.github.io/hostel-lan-help/static-ip/)
+### [Hostel LAN connected but no internet? Fix it with a static IP](https://shivam.is-a.dev/hostel-lan-help/static-ip/)
 
 Your laptop shows connected to the hostel Ethernet, but nothing loads, and its IP address starts with `192.168`. Someone's router is plugged in the wrong way and is acting as a **rogue DHCP server**. The guide walks you through seven steps:
 
